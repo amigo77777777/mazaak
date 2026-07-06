@@ -661,60 +661,60 @@ function signOut() {
 
 /* ── IMAGE POOLS (Unsplash fallback pools per category) ── */
 const IMGS = {
-  snacks:     ['GL5d6NQadH4','LZEmC6vQFc0','ONQ86GlHs3c','L1ltnmBlA14','2lu4hpLgBxY','S4PC4SeKwKg','GEpzcRu5QGA','Z2C-yghfQMc','4jUffy7Sx2w','ir3WJlrR7m0'],
-  drinks:     ['Qvnohn4GyJA','yZOfNnI2PA0','JVSHDB5p4gE','MSvbH_ZfeuI','b7XqJ1eDLdU','MTTrsZIWDgw','aJ8CYMhemc8','vN1YusQcUJ4','A4_MIvCFFGY','kK6PPZe4f7k'],
-  instant:    ['DXVG6Rld_dQ','klAwNfxM9-g','nk_TmYfS24I','oteiVe4hbYY','3ZLDdR7x52w','nfNjbLdMY4E','HOlVMTCWOuk','pbc2wXbQYpI','6esxgklFkQs','rVp6nsOl2KE'],
-  biscuits:   ['kID9sxbJ3BQ','ZS3OfU40CQU','bZ_mzIMuTLI','bX7oRJ1XD2s','ZjVPaveuZNo','DpL-I3hyjO4','WWJtMDvsDm0','HQ5uoUW2Bq8','RkwpBigY0y4','q7fMY7kBBz8'],
-  dairy:      ['c6TKtsi8C1k','4PhVsBICtJQ','094mP_CBdpM','YPc_zAHXEqc','4X7eA9zN8mg','5SN5N5-JM3c','U0lQNabx2hE','nnRdjlAhShI','BIhPBgN0C28','vEyp-NegA9k'],
-  masala:     ['Nihdo084Yos','NPrWYa69Mz0','lzfk5IMVpgo','e9dULuKmZTA','V0xp-dTS3z0','1VTEK-sA8w8','XM1RAnQeFTs','qsPHXC4T2cY','uaHShoIDGeo','C615ZVYraWM'],
-  chocolates: ['NBd5A6j3pgg','EwaJbJvS9io','uNi4M3sHqOo','HEDIXByCWM4','TzN2odwnesg','z4FB_cGb9p0','7-Kg9PLwufA','QKIMPi_wyQk','DIymcAvhdEc','m8Ep2H_PzHI'],
-  tea:        ['7liDpl93wt4','jHMJrp33sUg','wn6CTPy5E6Q','dQdyO9jsixA','lsmu0rUhUOk','kSlL887znkE','ZLqxSzvVr7I','_hnL_961xTk','he_xuL-CyyI','F-6v14W67Ak'],
-  staples:    ['wGDGlVxEE20','7-R_pinR_pw','8CYL4WGzSQ4','quVArOn8-30','1PmVG-ScdKk','J5KMugvdP44','IbAumuVoczY','4diGCtzOYKM','rgRbqFweGF0','PCOWrL23HT4'],
+  snacks:     ['1699666397768-0126340e880a','1641693148759-843d17ceac24','1613919113640-25732ec5e61f','1585109649139-366815a0d713','1524594345772-c953a3ae53e8','1499195333224-3ce974eecb47','1675081548482-94dc75fe4f21','1609158793803-7060643f9168','1604565011092-c0fa4416f80f','1708746333890-8e775f97f0a6'],
+  drinks:     ['1624552184280-9e9631bbeee9','1566657817181-c69e4a8eeb1e','1575596510825-f748919a2bf7','1680404005217-a441afdefe83','1684404338815-1a96df02a839','1779497698088-2946b71d7c87','1546173159-315724a31696','1697642452436-9c40773cbcbb','1586161714037-0ba007389803','1497888329096-51c27beff665'],
+  instant:    ['1585410304004-56ae05651552','1612929633738-8fe44f7ec841','1617622141675-d3005b9067c5','1673960802455-ec189a6207e5','1630409351211-d62ab2d24da4','1659822887922-c1386185cc6b','1497888329096-51c27beff665','1675081548482-94dc75fe4f21','1585109649139-366815a0d713','1604565011092-c0fa4416f80f'],
+  biscuits:   ['1544787219-7f47ccb76574','1551584277-a31a25e08fc8','1672753261221-608b9d15d597','1619201238590-4d45d078fec5','1604565011092-c0fa4416f80f','1604815891325-0f9c17688328','1638275995244-26a3f3a2ed49','1551578657-a7e74acb0135','1638382875668-3a1751bb6f20','1583272468191-9e38292ebb58'],
+  dairy:      ['1663054801573-9201c80635a0','1571212515416-fef01fc43637','1634141510639-d691d86f47be','1683314573422-649a3c6ad784','1546648596-d8318bfcf491','1624552184280-9e9631bbeee9','1566657817181-c69e4a8eeb1e','1675081548482-94dc75fe4f21','1497888329096-51c27beff665','1609158793803-7060643f9168'],
+  masala:     ['1633881614907-8587c9b93c2f','1599043513900-ed6fe01d3833','1615485500834-bc10199bc727','1624462048568-72794ee6d6f8','1700619773778-f02b45ca0616','1609121625807-58706a15b778','1623114112834-555dad524ed7','1591801058986-9e28e68670f7','1605434936597-f20eb0968474','1609158793803-7060643f9168'],
+  chocolates: ['1604815891325-0f9c17688328','1638275995244-26a3f3a2ed49','1551578657-a7e74acb0135','1638382875668-3a1751bb6f20','1583272468191-9e38292ebb58','1605434936597-f20eb0968474','1499195333224-3ce974eecb47','1672753261221-608b9d15d597','1619201238590-4d45d078fec5','1604565011092-c0fa4416f80f'],
+  tea:        ['1546648596-d8318bfcf491','1709116140564-e4b00b3dba05','1626836937739-3037bda1b661','1619615174792-a5edcfeafdfe','1497888329096-51c27beff665','1624552184280-9e9631bbeee9','1566657817181-c69e4a8eeb1e','1575596510825-f748919a2bf7','1680404005217-a441afdefe83','1684404338815-1a96df02a839'],
+  staples:    ['1610725664285-7c57e6eeac3f','1586201375761-83865001e31c','1763368403529-0b8d9108cf9c','1633881614907-8587c9b93c2f','1599043513900-ed6fe01d3833','1615485500834-bc10199bc727','1551584277-a31a25e08fc8','1544787219-7f47ccb76574','1634141510639-d691d86f47be','1663054801573-9201c80635a0'],
 };
 
 /* ── PER-PRODUCT IMAGE MAP ── */
 const IMG_MAP = {
   // Snacks
-  bhujia:'LZEmC6vQFc0', h_mixture:'GL5d6NQadH4', h_moongdal:'aQoS9y7V-WQ', h_sev:'xpOrmd2IJM8',
-  h_khatta:'7Cphb7Svul0', h_peanuts:'13lLAWadKwU', kurkure:'4jUffy7Sx2w', kurkure_tri:'S4PC4SeKwKg',
-  kurkure_chilli:'ONQ86GlHs3c', lays_magic:'L1ltnmBlA14', lays_tomato:'2lu4hpLgBxY', lays_cream:'Z2C-yghfQMc',
-  bingo_mad:'GEpzcRu5QGA', bingo_tedhe:'ir3WJlrR7m0', uncle_chipps:'UVHRlvXTt8Y', tooyumm:'sn37RJNHDFI',
-  cornitos:'4jUffy7Sx2w', bikaji_bhujia:'8B8rxK16oXo', makhana:'fk3Eftz3kiI', parle_sixer:'nEZ8Zz6F7I4',
+  bhujia:'1699666397768-0126340e880a', h_mixture:'1641693148759-843d17ceac24', h_moongdal:'1675081548482-94dc75fe4f21', h_sev:'1585109649139-366815a0d713',
+  h_khatta:'1499195333224-3ce974eecb47', h_peanuts:'1524594345772-c953a3ae53e8', kurkure:'1699666397768-0126340e880a', kurkure_tri:'1613919113640-25732ec5e61f',
+  kurkure_chilli:'1609158793803-7060643f9168', lays_magic:'1641693148759-843d17ceac24', lays_tomato:'1604565011092-c0fa4416f80f', lays_cream:'1613919113640-25732ec5e61f',
+  bingo_mad:'1708746333890-8e775f97f0a6', bingo_tedhe:'1604565011092-c0fa4416f80f', uncle_chipps:'1641693148759-843d17ceac24', tooyumm:'1524594345772-c953a3ae53e8',
+  cornitos:'1699666397768-0126340e880a', bikaji_bhujia:'1585109649139-366815a0d713', makhana:'1524594345772-c953a3ae53e8', parle_sixer:'1613919113640-25732ec5e61f',
   // Drinks
-  coke:'Qvnohn4GyJA', thumsup:'MSvbH_ZfeuI', limca:'JVSHDB5p4gE', sprite:'b7XqJ1eDLdU',
-  pepsi:'yZOfNnI2PA0', sevenup:'MTTrsZIWDgw', frooti:'A4_MIvCFFGY', maaza:'kK6PPZe4f7k',
-  appyfizz:'5aOzeDw_hcc', realfruit:'vN1YusQcUJ4', tropicana:'sk2JKSrdb_4', paperboat:'SMUrHECtH3M',
-  bnatural:'HN9lU9U3bUg', kinley:'NfaZjll9-8g', redbull:'aJ8CYMhemc8',
+  coke:'1624552184280-9e9631bbeee9', thumsup:'1566657817181-c69e4a8eeb1e', limca:'1575596510825-f748919a2bf7', sprite:'1680404005217-a441afdefe83',
+  pepsi:'1684404338815-1a96df02a839', sevenup:'1779497698088-2946b71d7c87', frooti:'1546173159-315724a31696', maaza:'1697642452436-9c40773cbcbb',
+  appyfizz:'1586161714037-0ba007389803', realfruit:'1697642452436-9c40773cbcbb', tropicana:'1546173159-315724a31696', paperboat:'1586161714037-0ba007389803',
+  bnatural:'1697642452436-9c40773cbcbb', kinley:'1575596510825-f748919a2bf7', redbull:'1624552184280-9e9631bbeee9',
   // Instant food
-  maggi:'DXVG6Rld_dQ', maggi4:'nfNjbLdMY4E', maggi_atta:'HOlVMTCWOuk', yippee:'klAwNfxM9-g',
-  chings:'nk_TmYfS24I', mtrpoha:'aq8v45EwCa0', mtrupma:'rg7qP_aDWYo', mtrkhichdi:'tPI0nbTSMJY',
-  knorrsoup:'jmp5ztWNPnU', maggisoup:'7jERG_ACcQs', quakeroats:'xw8pttN8MBg', saffolaoats:'wGDGlVxEE20',
+  maggi:'1585410304004-56ae05651552', maggi4:'1612929633738-8fe44f7ec841', maggi_atta:'1617622141675-d3005b9067c5', yippee:'1612929633738-8fe44f7ec841',
+  chings:'1617622141675-d3005b9067c5', mtrpoha:'1673960802455-ec189a6207e5', mtrupma:'1673960802455-ec189a6207e5', mtrkhichdi:'1630409351211-d62ab2d24da4',
+  knorrsoup:'1659822887922-c1386185cc6b', maggisoup:'1659822887922-c1386185cc6b', quakeroats:'1497888329096-51c27beff665', saffolaoats:'1497888329096-51c27beff665',
   // Biscuits
-  parleg:'kID9sxbJ3BQ', parleg_big:'ZS3OfU40CQU', goodday_butter:'bX7oRJ1XD2s', goodday_cashew:'DpL-I3hyjO4',
-  oreo:'bZ_mzIMuTLI', oreo_double:'ZjVPaveuZNo', bourbon:'HQ5uoUW2Bq8', b5050:'RkwpBigY0y4',
-  hideseek:'q7fMY7kBBz8', mariegold:'WWJtMDvsDm0', jimjam:'bX7oRJ1XD2s', milkbikis:'kID9sxbJ3BQ',
+  parleg:'1544787219-7f47ccb76574', parleg_big:'1544787219-7f47ccb76574', goodday_butter:'1551584277-a31a25e08fc8', goodday_cashew:'1551584277-a31a25e08fc8',
+  oreo:'1672753261221-608b9d15d597', oreo_double:'1672753261221-608b9d15d597', bourbon:'1619201238590-4d45d078fec5', b5050:'1544787219-7f47ccb76574',
+  hideseek:'1619201238590-4d45d078fec5', mariegold:'1544787219-7f47ccb76574', jimjam:'1551584277-a31a25e08fc8', milkbikis:'1544787219-7f47ccb76574',
   // Dairy
-  amul_butter500:'4X7eA9zN8mg', amul_butter100:'4X7eA9zN8mg', amul_paneer200:'r5la-5p-iRs',
-  amul_dahi400:'BIhPBgN0C28', amul_ghee500:'U0lQNabx2hE', amul_ghee1l:'9WXjgDoKl3c',
-  amul_chaas:'5SN5N5-JM3c', amul_milk:'c6TKtsi8C1k', md_milk:'4PhVsBICtJQ',
-  md_dahi:'U0lQNabx2hE', brit_cheese:'094mP_CBdpM', amul_kool:'c6TKtsi8C1k',
+  amul_butter500:'1663054801573-9201c80635a0', amul_butter100:'1663054801573-9201c80635a0', amul_paneer200:'1683314573422-649a3c6ad784',
+  amul_dahi400:'1571212515416-fef01fc43637', amul_ghee500:'1663054801573-9201c80635a0', amul_ghee1l:'1663054801573-9201c80635a0',
+  amul_chaas:'1634141510639-d691d86f47be', amul_milk:'1634141510639-d691d86f47be', md_milk:'1634141510639-d691d86f47be',
+  md_dahi:'1571212515416-fef01fc43637', brit_cheese:'1683314573422-649a3c6ad784', amul_kool:'1634141510639-d691d86f47be',
   // Masala & sauces
-  mdh_chana:'lzfk5IMVpgo', mdh_kitchen:'Nihdo084Yos', mdh_rajma:'NPrWYa69Mz0',
-  everest_biryani:'e9dULuKmZTA', everest_rajma:'1VTEK-sA8w8', everest_garam:'V0xp-dTS3z0',
-  kissan_ketchup:'C615ZVYraWM', maggi_hotsweet:'nX2l0vFiK_0', chings_schezwan:'6Sy7Pkck0NM',
-  veeba_mayo:'XQBQKNlVlXM', catch_pepper:'EUS8zqR_KlI', hersheys_syrup:'m8Ep2H_PzHI',
+  mdh_chana:'1633881614907-8587c9b93c2f', mdh_kitchen:'1633881614907-8587c9b93c2f', mdh_rajma:'1615485500834-bc10199bc727',
+  everest_biryani:'1599043513900-ed6fe01d3833', everest_rajma:'1615485500834-bc10199bc727', everest_garam:'1615485500834-bc10199bc727',
+  kissan_ketchup:'1624462048568-72794ee6d6f8', maggi_hotsweet:'1700619773778-f02b45ca0616', chings_schezwan:'1609121625807-58706a15b778',
+  veeba_mayo:'1623114112834-555dad524ed7', catch_pepper:'1591801058986-9e28e68670f7', hersheys_syrup:'1605434936597-f20eb0968474',
   // Chocolates
-  kitkat:'NBd5A6j3pgg', munch:'EwaJbJvS9io', dairymilk:'uNi4M3sHqOo', silk:'HEDIXByCWM4',
-  fivestar:'TzN2odwnesg', perk:'z4FB_cGb9p0', gems:'7-Kg9PLwufA', celebrations:'DIymcAvhdEc',
-  kitkatchunky:'QKIMPi_wyQk', bounty:'m8Ep2H_PzHI',
+  kitkat:'1604815891325-0f9c17688328', munch:'1638275995244-26a3f3a2ed49', dairymilk:'1638275995244-26a3f3a2ed49', silk:'1551578657-a7e74acb0135',
+  fivestar:'1583272468191-9e38292ebb58', perk:'1604815891325-0f9c17688328', gems:'1638382875668-3a1751bb6f20', celebrations:'1583272468191-9e38292ebb58',
+  kitkatchunky:'1604815891325-0f9c17688328', bounty:'1605434936597-f20eb0968474',
   // Tea & coffee
-  brookebond:'7liDpl93wt4', tatatprem:'jHMJrp33sUg', societytea:'wn6CTPy5E6Q',
-  waghbakri:'dQdyO9jsixA', nescafe_classic:'lsmu0rUhUOk', bru:'he_xuL-CyyI',
-  nescafe_gold:'kSlL887znkE', tatacoffee:'ZLqxSzvVr7I',
+  brookebond:'1546648596-d8318bfcf491', tatatprem:'1546648596-d8318bfcf491', societytea:'1709116140564-e4b00b3dba05',
+  waghbakri:'1709116140564-e4b00b3dba05', nescafe_classic:'1626836937739-3037bda1b661', bru:'1619615174792-a5edcfeafdfe',
+  nescafe_gold:'1626836937739-3037bda1b661', tatacoffee:'1619615174792-a5edcfeafdfe',
   // Staples
-  aashirvaad1:'8CYL4WGzSQ4', aashirvaad5:'quVArOn8-30', pillsbury:'rgRbqFweGF0',
-  indiagate:'wGDGlVxEE20', daawat:'7-R_pinR_pw', toor_dal:'1PmVG-ScdKk',
-  moong_dal:'J5KMugvdP44', chana_dal:'BJXiSrrCvA8', rajma:'IbAumuVoczY', kabuli_chana:'4-lD-BSL99I',
+  aashirvaad1:'1610725664285-7c57e6eeac3f', aashirvaad5:'1610725664285-7c57e6eeac3f', pillsbury:'1610725664285-7c57e6eeac3f',
+  indiagate:'1586201375761-83865001e31c', daawat:'1586201375761-83865001e31c', toor_dal:'1586201375761-83865001e31c',
+  moong_dal:'1586201375761-83865001e31c', chana_dal:'1763368403529-0b8d9108cf9c', rajma:'1763368403529-0b8d9108cf9c', kabuli_chana:'1763368403529-0b8d9108cf9c',
 };
 
 function getProdImg(cat, idx, pid) {
