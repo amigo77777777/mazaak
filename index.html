@@ -331,19 +331,19 @@ footer{background:#fff;border-top:1px solid var(--border);padding:28px 20px}
   </div>
 </nav>
 
-<!-- MAIN TABS -->
-<div class="main-tabs">
+<!-- MAIN TABS (hidden — grocery only for now) -->
+<div class="main-tabs" style="display:none">
   <div class="main-tabs-inner">
-    <div class="main-tab active" id="tab-food" onclick="switchMainTab('food')">🍽️ Food Delivery</div>
-    <div class="main-tab" id="tab-grocery" onclick="switchMainTab('grocery')">🛒 Grocery</div>
+    <div class="main-tab" id="tab-food" onclick="switchMainTab('food')">🍽️ Food Delivery</div>
+    <div class="main-tab active" id="tab-grocery" onclick="switchMainTab('grocery')">🛒 Grocery</div>
   </div>
 </div>
 
 <!-- PAGE BODY -->
 <div class="page">
 
-  <!-- FOOD TAB -->
-  <div class="tab-pane active" id="pane-food">
+  <!-- FOOD TAB (hidden) -->
+  <div class="tab-pane" id="pane-food">
     <div class="food-hero">
       <div>
         <div class="food-hero-title">Craving something good?<br>We've got you covered. 🤤</div>
@@ -364,7 +364,7 @@ footer{background:#fff;border-top:1px solid var(--border);padding:28px 20px}
   </div>
 
   <!-- GROCERY TAB -->
-  <div class="tab-pane" id="pane-grocery">
+  <div class="tab-pane active" id="pane-grocery">
     <div class="grocery-hero">
       <div>
         <div class="gh-badge">⚡ Fastest Delivery</div>
