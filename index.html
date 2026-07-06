@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mazaak — Food & Grocery Delivery</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --brand:#FF5200;--brand-dark:#E04800;--brand-light:#FFF3EE;
+  --green:#26A541;--yellow:#FFC244;--red:#E23744;
+  --dark:#1C1C1C;--mid:#686B78;--light:#93959F;
+  --bg:#F4F4F4;--surface:#FFFFFF;--border:#EBEBEB;
+  --shadow:0 2px 8px rgba(0,0,0,.08);--shadow-md:0 4px 20px rgba(0,0,0,.12);
+  --r:8px;--r-lg:16px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh}
+img{display:block}
+button{font-family:inherit}
+
+/* ── SIMULATION BANNER ─────────────────────── */
+.sim-banner{background:#FEF9C3;border-bottom:1px solid #FDE68A;padding:8px 20px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:12.5px;color:#713F12;position:relative;z-index:200}
+.sim-banner span{flex:1;text-align:center}
+.sim-banner strong{font-weight:700}
+.sim-close{background:none;border:none;cursor:pointer;font-size:16px;color:#713F12;padding:0 4px;line-height:1;flex-shrink:0}
+
+/* ── NAV ───────────────────────────────────── */
+.nav{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:150;box-shadow:var(--shadow)}
+.nav-inner{max-width:1280px;margin:0 auto;padding:0 20px;height:68px;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0;cursor:pointer}
+.logo-mark{width:36px;height:36px;background:var(--brand);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-size:22px;font-weight:900;color:var(--dark);letter-spacing:-0.5px}
+.logo-text em{color:var(--brand);font-style:normal}
+.nav-location{display:flex;align-items:center;gap:6px;cursor:pointer;padding:6px 10px;border-radius:var(--r);transition:background .15s;flex-shrink:0;border:1.5px solid var(--border)}
+.nav-location:hover{background:var(--bg)}
+.loc-pin{font-size:14px}
+.loc-text{font-size:13px;font-weight:600;color:var(--dark);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loc-arrow{font-size:10px;color:var(--brand)}
+.nav-search{flex:1;position:relative;max-width:480px}
+.nav-search input{width:100%;padding:10px 16px 10px 40px;background:var(--bg);border:2px solid transparent;border-radius:var(--r);font-size:14px;color:var(--dark);outline:none;transition:all .2s}
+.nav-search input:focus{background:#fff;border-color:var(--brand)}
+.nav-search input::placeholder{color:var(--light)}
+.search-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none}
+.nav-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}
+.nav-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--r);border:none;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;background:none;color:var(--mid)}
+.nav-btn:hover{background:var(--bg);color:var(--dark)}
+.cart-btn{background:var(--brand);color:#fff;border-radius:var(--r)}
+.cart-btn:hover{background:var(--brand-dark);color:#fff}
+.cart-count{background:#fff;color:var(--brand);border-radius:50%;width:18px;height:18px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;min-width:18px}
+.cart-count.bump{animation:bump .25s ease-out}
+@keyframes bump{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
+
+/* ── MAIN TABS ─────────────────────────────── */
+.main-tabs{background:#fff;border-bottom:1px solid var(--border)}
+.main-tabs-inner{max-width:1280px;margin:0 auto;padding:0 20px;display:flex;gap:0}
+.main-tab{padding:14px 20px;font-size:14px;font-weight:700;color:var(--mid);cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;display:flex;align-items:center;gap:7px}
+.main-tab:hover{color:var(--dark)}
+.main-tab.active{color:var(--brand);border-bottom-color:var(--brand)}
+
+/* ── PAGE BODY ─────────────────────────────── */
+.page{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
+.tab-pane{display:none}.tab-pane.active{display:block}
+
+/* ── FOOD HERO ─────────────────────────────── */
+.food-hero{background:linear-gradient(120deg,#1C1C1C 0%,#2d1600 100%);border-radius:var(--r-lg);padding:32px 36px;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative}
+.food-hero::after{content:'🍛🍕🍜';position:absolute;right:36px;top:50%;transform:translateY(-50%);font-size:72px;opacity:.18;pointer-events:none;letter-spacing:-4px}
+.food-hero-title{font-size:28px;font-weight:900;color:#fff;line-height:1.25;margin-bottom:6px}
+.food-hero-sub{font-size:14px;color:rgba(255,255,255,.6)}
+
+/* ── FILTERS / PILLS ───────────────────────── */
+.filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.filter-bar h3{font-size:20px;font-weight:800;margin-right:8px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;background:#fff;border:1.5px solid var(--border);border-radius:100px;font-size:13px;font-weight:600;color:var(--mid);cursor:pointer;transition:all .15s;white-space:nowrap;user-select:none}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+.chip.active{background:var(--dark);border-color:var(--dark);color:#fff}
+
+/* ── RESTAURANT GRID ───────────────────────── */
+.rest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.rest-card{background:#fff;border-radius:var(--r-lg);overflow:hidden;cursor:pointer;transition:transform .18s,box-shadow .18s;box-shadow:var(--shadow)}
+.rest-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.rest-cover{height:156px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.rest-cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rest-cover-fallback{position:relative;font-size:72px;filter:drop-shadow(0 3px 10px rgba(0,0,0,.12))}
+.rest-offer-badge{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(0,0,0,.65) 0%,transparent 100%);padding:22px 12px 10px;display:flex;align-items:flex-end;gap:6px;z-index:2}
+.offer-tag{background:var(--brand);color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.04em}
+.rest-body{padding:12px 14px 14px}
+.rest-name{font-size:15px;font-weight:700;margin-bottom:3px}
+.rest-cuisine{font-size:12px;color:var(--mid);margin-bottom:8px}
+.rest-meta{display:flex;align-items:center;gap:8px}
+.rating-pill{background:var(--green);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:5px;display:flex;align-items:center;gap:3px}
+.meta-dot{color:var(--border)}
+.rest-meta-item{font-size:12px;color:var(--mid)}
+.rest-meta-item b{color:var(--dark);font-weight:600}
+.veg-badge{background:#E8F5E9;color:var(--green);font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;margin-left:auto}
+
+/* ── MENU MODAL ─────────────────────────────── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.overlay.open{display:flex}
+.menu-sheet{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:720px;max-height:88vh;display:flex;flex-direction:column;animation:sheet-up .28s ease-out}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.menu-top{flex-shrink:0;border-bottom:1px solid var(--border)}
+.menu-rest-banner{padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between}
+.menu-rest-info h3{font-size:18px;font-weight:800}
+.menu-rest-info p{font-size:12px;color:var(--mid);margin-top:2px}
+.sheet-close{width:32px;height:32px;border:none;background:var(--bg);border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+.veg-toggle{display:flex;align-items:center;gap:8px;padding:10px 20px 14px;border-top:1px solid var(--border)}
+.toggle-label{font-size:13px;font-weight:600;color:var(--dark)}
+.toggle-switch{width:36px;height:20px;background:var(--border);border-radius:100px;position:relative;cursor:pointer;transition:background .2s}
+.toggle-switch.on{background:var(--green)}
+.toggle-knob{width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle-switch.on .toggle-knob{transform:translateX(16px)}
+.menu-scroll{overflow-y:auto;flex:1;padding:0 20px 20px}
+.menu-section-title{font-size:13px;font-weight:800;color:var(--mid);text-transform:uppercase;letter-spacing:.06em;padding:18px 0 10px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.menu-section-title:first-child{padding-top:14px}
+.menu-row{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--bg)}
+.menu-row:last-child{border-bottom:none}
+.veg-indicator{width:14px;height:14px;border:2px solid var(--green);border-radius:3px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center}
+.veg-indicator.nv{border-color:var(--red)}
+.veg-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.veg-indicator.nv .veg-dot{background:var(--red)}
+.menu-item-info{flex:1}
+.menu-item-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.menu-item-desc{font-size:12px;color:var(--mid);line-height:1.4}
+.menu-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0;min-width:90px}
+.menu-item-price{font-size:14px;font-weight:700}
+.add-btn{padding:5px 16px;background:#fff;border:1.5px solid var(--brand);color:var(--brand);border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
+.add-btn:hover,.add-btn.added{background:var(--brand);color:#fff}
+.qty-ctrl{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--brand);border-radius:6px;overflow:hidden}
+.qty-ctrl button{width:28px;height:28px;border:none;background:none;font-size:16px;font-weight:700;color:var(--brand);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .1s}
+.qty-ctrl button:hover{background:var(--brand-light)}
+.qty-ctrl span{font-size:14px;font-weight:700;min-width:18px;text-align:center;color:var(--dark)}
+
+/* ── GROCERY HERO ──────────────────────────── */
+.grocery-hero{background:linear-gradient(120deg,#1a2e00 0%,#2d4a00 100%);border-radius:var(--r-lg);padding:28px 36px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.grocery-hero::after{content:'🛒🥛🥤';position:absolute;right:36px;top:50%;transform:translateY(-50%);font-size:72px;opacity:.15;letter-spacing:-4px;pointer-events:none}
+.gh-badge{display:inline-flex;align-items:center;gap:5px;background:#BAEF5B;color:#1a2e00;font-size:12px;font-weight:800;padding:4px 12px;border-radius:100px;margin-bottom:8px}
+.grocery-hero-title{font-size:26px;font-weight:900;color:#fff;line-height:1.25;margin-bottom:4px}
+.grocery-hero-sub{font-size:13px;color:rgba(255,255,255,.55)}
+
+/* ── CATEGORY TILES ─────────────────────────── */
+.cat-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:28px}
+.cat-tile{background:#fff;border-radius:var(--r);padding:12px 10px;text-align:center;cursor:pointer;transition:all .15s;border:1.5px solid var(--border);box-shadow:var(--shadow)}
+.cat-tile:hover,.cat-tile.active{border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,82,0,.1)}
+.cat-tile-emoji{font-size:28px;display:block;margin-bottom:5px}
+.cat-tile-name{font-size:11px;font-weight:700;color:var(--mid);line-height:1.3}
+
+/* ── PRODUCT GRID ───────────────────────────── */
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.product-card{background:#fff;border-radius:var(--r-lg);border:1px solid var(--border);overflow:hidden;transition:box-shadow .15s}
+.product-card:hover{box-shadow:var(--shadow-md)}
+.product-img-wrap{height:130px;position:relative;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:10px}
+.pimg-fallback{display:none;font-size:54px;align-items:center;justify-content:center;width:100%;height:100%;filter:drop-shadow(0 2px 6px rgba(0,0,0,.1))}
+.product-off{position:absolute;top:7px;left:7px;background:var(--brand);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px;z-index:1}
+.product-body{padding:10px 12px 12px}
+.product-name{font-size:13px;font-weight:600;line-height:1.4;margin-bottom:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.product-weight{font-size:11px;color:var(--light);margin-bottom:7px}
+.product-price-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.price-block .price-now{font-size:15px;font-weight:800;line-height:1}
+.price-block .price-was{font-size:11px;color:var(--light);text-decoration:line-through}
+.product-add-btn{padding:5px 11px;background:#fff;border:1.5px solid var(--brand);color:var(--brand);border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
+.product-add-btn:hover{background:var(--brand);color:#fff}
+.product-qty{display:flex;align-items:center;background:var(--brand);border-radius:6px;overflow:hidden}
+.product-qty button{width:26px;height:26px;border:none;background:none;font-size:16px;font-weight:800;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.product-qty span{font-size:13px;font-weight:800;color:#fff;min-width:16px;text-align:center}
+
+/* ── CART SIDEBAR ───────────────────────────── */
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:400;display:none}
+.cart-overlay.open{display:block}
+.cart-panel{position:fixed;right:0;top:0;bottom:0;width:390px;background:#fff;z-index:401;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s ease;box-shadow:-4px 0 20px rgba(0,0,0,.12)}
+.cart-panel.open{transform:translateX(0)}
+.cart-hd{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.cart-hd h2{font-size:17px;font-weight:800}
+.cart-hd-sub{font-size:12px;color:var(--mid);margin-top:1px}
+.close-btn{width:30px;height:30px;border:none;background:var(--bg);border-radius:7px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+.cart-items{flex:1;overflow-y:auto;padding:12px 20px}
+.empty-cart{text-align:center;padding:60px 20px}
+.empty-cart-icon{font-size:60px;display:block;margin-bottom:14px}
+.empty-cart h3{font-size:16px;font-weight:700;margin-bottom:4px}
+.empty-cart p{font-size:13px;color:var(--mid)}
+.cart-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bg)}
+.ci-thumb{width:46px;height:46px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ci-info{flex:1}
+.ci-name{font-size:13px;font-weight:600;line-height:1.3;margin-bottom:3px}
+.ci-price{font-size:13px;font-weight:700;color:var(--brand)}
+.ci-qty{display:flex;align-items:center;gap:6px;background:var(--brand);border-radius:6px;overflow:hidden;flex-shrink:0}
+.ci-qty button{width:26px;height:26px;border:none;background:none;font-size:15px;font-weight:800;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ci-qty span{font-size:13px;font-weight:800;color:#fff;min-width:16px;text-align:center}
+.cart-ft{padding:14px 20px 20px;border-top:1px solid var(--border);flex-shrink:0}
+.bill-section{background:var(--bg);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+.bill-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
+.bill-row.total{font-size:15px;font-weight:800;padding-top:8px;border-top:1px dashed var(--border);margin-top:5px}
+.bill-label{color:var(--mid)}
+.bill-val{font-weight:600;color:var(--dark)}
+.bill-val.free{color:var(--green);font-weight:700}
+.sim-hint{font-size:11px;color:var(--light);text-align:center;margin-bottom:10px;line-height:1.5}
+.place-order-btn{width:100%;padding:13px;background:var(--brand);color:#fff;border:none;border-radius:var(--r);font-size:15px;font-weight:800;cursor:pointer;transition:all .15s}
+.place-order-btn:hover{background:var(--brand-dark);transform:translateY(-1px)}
+.place-order-btn:disabled{background:#ccc;cursor:not-allowed;transform:none}
+
+/* ── CHECKOUT MODAL ──────────────────────────── */
+.checkout-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.checkout-modal.open{display:flex}
+.checkout-box{background:#fff;border-radius:20px;width:100%;max-width:500px;overflow:hidden;animation:pop .28s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.checkout-step{display:none}.checkout-step.active{display:block}
+.step-body{padding:28px}
+.step-title{font-size:20px;font-weight:800;margin-bottom:4px}
+.step-sub{font-size:13px;color:var(--mid);margin-bottom:20px}
+.addr-card{background:var(--bg);border-radius:var(--r);padding:14px;margin-bottom:14px;border:1.5px solid var(--border)}
+.addr-tag{font-size:11px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.addr-line{font-size:14px;font-weight:600;line-height:1.6}
+.addr-line span{color:var(--mid);font-weight:400;font-size:12px}
+.del-slot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.slot-opt{border:1.5px solid var(--border);border-radius:var(--r);padding:10px 12px;cursor:pointer;text-align:center;transition:all .15s}
+.slot-opt:hover,.slot-opt.active{border-color:var(--brand);background:var(--brand-light)}
+.slot-opt .slot-time{font-size:14px;font-weight:700;display:block}
+.slot-opt .slot-label{font-size:11px;color:var(--mid)}
+.pay-notice{background:#FEF9C3;border:1px solid #FDE68A;border-radius:var(--r);padding:10px 14px;font-size:12.5px;color:#713F12;margin-bottom:16px;line-height:1.5}
+.pay-methods{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.pay-method{border:1.5px solid var(--border);border-radius:var(--r);padding:12px 8px;text-align:center;cursor:pointer;transition:all .15s}
+.pay-method:hover,.pay-method.active{border-color:var(--brand);background:var(--brand-light)}
+.pay-method .pm-icon{font-size:22px;display:block;margin-bottom:4px}
+.pay-method .pm-name{font-size:12px;font-weight:600}
+.order-summary-mini{background:var(--bg);border-radius:var(--r);padding:12px 14px;margin-bottom:16px}
+.osm-row{display:flex;justify-content:space-between;font-size:13px;padding:2px 0}
+.osm-row.total{font-weight:800;font-size:15px;padding-top:7px;border-top:1px dashed var(--border);margin-top:4px}
+.processing-body{padding:40px 28px;text-align:center}
+.spinner{width:52px;height:52px;border:4px solid var(--border);border-top-color:var(--brand);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.success-body{padding:28px;text-align:center}
+.success-icon{font-size:72px;display:block;margin-bottom:16px;animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+.success-title{font-size:22px;font-weight:900;margin-bottom:6px}
+.success-sub{font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.6}
+.order-id{font-size:11px;background:var(--bg);border-radius:6px;padding:5px 12px;display:inline-block;color:var(--mid);margin-bottom:20px}
+.tracker-card{background:var(--bg);border-radius:var(--r-lg);padding:18px 20px;text-align:left;margin-bottom:20px}
+.tracker-card h4{font-size:13px;font-weight:800;color:var(--mid);text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px}
+.t-step{display:flex;align-items:flex-start;gap:12px;padding-bottom:16px;position:relative}
+.t-step:last-child{padding-bottom:0}
+.t-step::before{content:'';position:absolute;left:12px;top:26px;bottom:0;width:2px;background:var(--border)}
+.t-step:last-child::before{display:none}
+.t-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;z-index:1;transition:all .3s}
+.t-dot.done{background:var(--green);border-color:var(--green);color:#fff}
+.t-dot.active{background:var(--brand);border-color:var(--brand);color:#fff;animation:pulsedot 1.2s ease-in-out infinite}
+@keyframes pulsedot{0%,100%{box-shadow:0 0 0 0 rgba(255,82,0,.35)}50%{box-shadow:0 0 0 6px rgba(255,82,0,0)}}
+.t-info strong{font-size:13px;font-weight:700;display:block}
+.t-info span{font-size:12px;color:var(--mid)}
+.success-sim-note{font-size:11.5px;color:var(--mid);line-height:1.5;margin-bottom:16px;padding:10px 14px;background:var(--bg);border-radius:8px}
+.cpiece{position:absolute;animation:cfall linear forwards;pointer-events:none;border-radius:2px}
+@keyframes cfall{from{transform:translateY(-30px) rotate(0deg);opacity:1}to{transform:translateY(560px) rotate(720deg);opacity:0}}
+
+/* ── AUTH MODAL ──────────────────────────────── */
+.auth-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:600;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.auth-modal.open{display:flex}
+.auth-box{background:#fff;border-radius:20px;width:100%;max-width:420px;overflow:hidden;animation:pop .28s cubic-bezier(.34,1.56,.64,1)}
+.auth-step{display:none}.auth-step.active{display:block}
+.auth-body{padding:32px}
+.auth-logo{font-size:40px;text-align:center;margin-bottom:14px}
+.auth-title{font-size:22px;font-weight:900;text-align:center;margin-bottom:4px}
+.auth-sub{font-size:13px;color:var(--mid);text-align:center;margin-bottom:24px;line-height:1.5}
+.auth-input{width:100%;padding:13px 16px;border:2px solid var(--border);border-radius:var(--r);font-size:15px;font-family:inherit;color:var(--dark);outline:none;transition:border-color .2s;margin-bottom:10px}
+.auth-input:focus{border-color:var(--brand)}
+.auth-input.otp-input{font-size:28px;font-weight:900;text-align:center;letter-spacing:10px}
+.otp-reveal-box{background:#FEF9C3;border:1px solid #FDE68A;border-radius:var(--r);padding:12px 16px;font-size:12.5px;color:#713F12;margin-bottom:16px;text-align:center;line-height:1.7}
+.otp-code{font-size:30px;font-weight:900;letter-spacing:8px;color:#92400E;display:block;margin-top:2px}
+.auth-email-shown{font-size:14px;font-weight:700;color:var(--brand);text-align:center;margin-bottom:16px}
+.auth-err{font-size:12px;color:var(--red);margin-bottom:8px;display:none}
+.auth-btn{width:100%;padding:13px;background:var(--brand);color:#fff;border:none;border-radius:var(--r);font-size:15px;font-weight:800;cursor:pointer;transition:all .15s;margin-bottom:8px}
+.auth-btn:hover{background:var(--brand-dark)}
+.auth-back-btn{background:none;border:none;font-size:13px;color:var(--mid);cursor:pointer;width:100%;padding:6px;text-align:center;display:block}
+
+/* ── USER PILL (nav) ─────────────────────────── */
+.user-pill{display:none;align-items:center;gap:8px;padding:7px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);cursor:pointer;font-size:13px;font-weight:600;position:relative}
+.user-pill:hover{border-color:var(--brand)}
+.user-avatar{width:26px;height:26px;background:var(--brand);border-radius:50%;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.user-dropdown{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1.5px solid var(--border);border-radius:var(--r);padding:5px;min-width:140px;box-shadow:var(--shadow-md);display:none;z-index:160}
+.user-pill:hover .user-dropdown{display:block}
+.user-dropdown button{width:100%;padding:8px 10px;background:none;border:none;font-size:13px;cursor:pointer;text-align:left;border-radius:6px;color:var(--dark);font-family:inherit}
+.user-dropdown button:hover{background:var(--bg)}
+
+/* ── FOOTER ─────────────────────────────────── */
+footer{background:#fff;border-top:1px solid var(--border);padding:28px 20px}
+.footer-inner{max-width:1280px;margin:0 auto}
+.footer-logo{font-size:18px;font-weight:900;margin-bottom:8px}
+.footer-logo em{color:var(--brand);font-style:normal}
+.footer-disclaimer{font-size:12px;color:var(--mid);line-height:1.7;max-width:700px;border-left:3px solid var(--brand-light);padding-left:14px}
+.footer-disclaimer strong{color:var(--dark)}
+.footer-bottom{margin-top:16px;padding-top:16px;border-top:1px solid var(--border);font-size:11px;color:var(--light)}
+.flex-ctr{display:flex;align-items:center;justify-content:center}
+.w100{width:100%}
+</style>
+</head>
+<body>
+
+<!-- SIMULATION BANNER -->
+<div class="sim-banner" id="simBanner">
+  <span>🎮 <strong>Simulation mode:</strong> mazaak is a fun ordering experience — no real orders are placed, no payments are processed.</span>
+  <button class="sim-close" onclick="document.getElementById('simBanner').style.display='none'">✕</button>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo" onclick="scrollTo({top:0,behavior:'smooth'})">
+      <div class="logo-mark">🍽️</div>
+      <span class="logo-text">ma<em>zaak</em></span>
+    </div>
+    <div class="nav-location" title="Change location">
+      <span class="loc-pin">📍</span>
+      <span class="loc-text">Bengaluru, KA</span>
+      <span class="loc-arrow">▼</span>
+    </div>
+    <div class="nav-search">
+      <span class="search-ic">🔍</span>
+      <input type="text" placeholder="Search restaurants, dishes, groceries…">
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn" id="signInBtn" onclick="openAuth()">👤 Sign in</button>
+      <div class="user-pill" id="userPill" tabindex="0">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <span id="userGreet">Hi, Amit</span>
+        <div class="user-dropdown">
+          <button onclick="signOut()">🚪 Sign out</button>
+        </div>
+      </div>
+      <button class="nav-btn cart-btn" onclick="toggleCart()">
+        🛒 Cart
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN TABS -->
+<div class="main-tabs">
+  <div class="main-tabs-inner">
+    <div class="main-tab active" id="tab-food" onclick="switchMainTab('food')">🍽️ Food Delivery</div>
+    <div class="main-tab" id="tab-grocery" onclick="switchMainTab('grocery')">🛒 Grocery</div>
+  </div>
+</div>
+
+<!-- PAGE BODY -->
+<div class="page">
+
+  <!-- FOOD TAB -->
+  <div class="tab-pane active" id="pane-food">
+    <div class="food-hero">
+      <div>
+        <div class="food-hero-title">Craving something good?<br>We've got you covered. 🤤</div>
+        <div class="food-hero-sub">Delivering to Bengaluru • Estimated 30–40 mins</div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <h3>Restaurants near you</h3>
+      <div class="chip active" onclick="filterFood('all',this)">✨ All</div>
+      <div class="chip" onclick="filterFood('north-indian',this)">🫕 North Indian</div>
+      <div class="chip" onclick="filterFood('biryani',this)">🍚 Biryani</div>
+      <div class="chip" onclick="filterFood('south-indian',this)">🫔 South Indian</div>
+      <div class="chip" onclick="filterFood('street-food',this)">🌮 Street Food</div>
+      <div class="chip" onclick="filterFood('chinese',this)">🥢 Chinese</div>
+      <div class="chip" onclick="filterFood('fast-food',this)">🍔 Fast Food</div>
+    </div>
+    <div class="rest-grid" id="rest-grid"></div>
+  </div>
+
+  <!-- GROCERY TAB -->
+  <div class="tab-pane" id="pane-grocery">
+    <div class="grocery-hero">
+      <div>
+        <div class="gh-badge">⚡ Fastest Delivery</div>
+        <div class="grocery-hero-title">Groceries in minutes.<br>Delivered fresh.</div>
+        <div class="grocery-hero-sub">Stock up on snacks, drinks, dairy & more — 111 products</div>
+      </div>
+    </div>
+
+    <div class="cat-tiles" id="cat-tiles">
+      <div class="cat-tile active" onclick="filterGrocery('all',this)"><span class="cat-tile-emoji">🛒</span><span class="cat-tile-name">All Items</span></div>
+      <div class="cat-tile" onclick="filterGrocery('snacks',this)"><span class="cat-tile-emoji">🍿</span><span class="cat-tile-name">Snacks & Namkeen</span></div>
+      <div class="cat-tile" onclick="filterGrocery('drinks',this)"><span class="cat-tile-emoji">🥤</span><span class="cat-tile-name">Cold Drinks</span></div>
+      <div class="cat-tile" onclick="filterGrocery('instant',this)"><span class="cat-tile-emoji">🍜</span><span class="cat-tile-name">Instant Food</span></div>
+      <div class="cat-tile" onclick="filterGrocery('biscuits',this)"><span class="cat-tile-emoji">🍪</span><span class="cat-tile-name">Biscuits</span></div>
+      <div class="cat-tile" onclick="filterGrocery('dairy',this)"><span class="cat-tile-emoji">🥛</span><span class="cat-tile-name">Dairy</span></div>
+      <div class="cat-tile" onclick="filterGrocery('masala',this)"><span class="cat-tile-emoji">🌶️</span><span class="cat-tile-name">Masala & Sauces</span></div>
+      <div class="cat-tile" onclick="filterGrocery('chocolates',this)"><span class="cat-tile-emoji">🍫</span><span class="cat-tile-name">Chocolates</span></div>
+      <div class="cat-tile" onclick="filterGrocery('tea',this)"><span class="cat-tile-emoji">☕</span><span class="cat-tile-name">Tea & Coffee</span></div>
+      <div class="cat-tile" onclick="filterGrocery('staples',this)"><span class="cat-tile-emoji">🌾</span><span class="cat-tile-name">Atta, Rice & Dal</span></div>
+    </div>
+
+    <div class="filter-bar"><h3 id="grocery-heading">Popular right now</h3></div>
+    <div class="product-grid" id="product-grid"></div>
+  </div>
+
+</div><!-- /page -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">ma<em>zaak</em></div>
+    <div class="footer-disclaimer">
+      <strong>Simulation Disclaimer:</strong> mazaak is a fictional food and grocery simulation platform built for entertainment purposes. No real orders are placed, no real deliveries are made, and no payments are ever collected or processed. All restaurants, products, prices, and delivery timelines shown are fictional. This platform does not collect any personal or financial data. It exists purely as a fun, zero-risk way to experience the joy of online ordering.
+    </div>
+    <div class="footer-bottom">© 2025 mazaak Simulation · Not a real service · No payment accepted · For fun only</div>
+  </div>
+</footer>
+
+<!-- RESTAURANT MENU SHEET -->
+<div class="overlay" id="menuOverlay" onclick="closeMenu(event)">
+  <div class="menu-sheet" onclick="event.stopPropagation()">
+    <div class="menu-top">
+      <div class="menu-rest-banner">
+        <div class="menu-rest-info">
+          <h3 id="menuRestName">Restaurant</h3>
+          <p id="menuRestMeta">Cuisine · ⭐ · Time</p>
+        </div>
+        <button class="sheet-close" onclick="closeMenu()">✕</button>
+      </div>
+      <div class="veg-toggle" id="vegToggleWrap">
+        <span class="toggle-label">Veg only</span>
+        <div class="toggle-switch" id="vegToggle" onclick="toggleVeg()"><div class="toggle-knob"></div></div>
+      </div>
+    </div>
+    <div class="menu-scroll" id="menuScroll"></div>
+  </div>
+</div>
+
+<!-- CART PANEL -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-hd">
+    <div>
+      <h2>Your cart</h2>
+      <div class="cart-hd-sub" id="cartRestLabel">—</div>
+    </div>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="empty-cart">
+      <span class="empty-cart-icon">🛒</span>
+      <h3>Your cart is empty</h3>
+      <p>Add items from a restaurant or the grocery section</p>
+    </div>
+  </div>
+  <div class="cart-ft" id="cartFt" style="display:none">
+    <div class="bill-section">
+      <div class="bill-row"><span class="bill-label">Item total</span><span class="bill-val" id="billItemTotal">₹0</span></div>
+      <div class="bill-row"><span class="bill-label">Delivery fee</span><span class="bill-val free">FREE</span></div>
+      <div class="bill-row"><span class="bill-label">Platform fee</span><span class="bill-val">₹5</span></div>
+      <div class="bill-row"><span class="bill-label">GST & charges</span><span class="bill-val" id="billGST">₹0</span></div>
+      <div class="bill-row total"><span>To pay</span><span id="billTotal">₹0</span></div>
+    </div>
+    <div class="sim-hint">🎮 This is a simulation — you will not be charged.</div>
+    <button class="place-order-btn" onclick="startCheckout()">Proceed to checkout →</button>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="auth-modal" id="authModal">
+  <div class="auth-box">
+    <!-- Step 1: Email -->
+    <div class="auth-step active" id="as1">
+      <div class="auth-body">
+        <div class="auth-logo">🍽️</div>
+        <div class="auth-title">Welcome to mazaak</div>
+        <div class="auth-sub">Sign in or create your account to place orders</div>
+        <input class="auth-input" id="authEmail" type="email" placeholder="Enter your email address"
+          oninput="document.getElementById('authEmailErr').style.display='none'"
+          onkeydown="if(event.key==='Enter') submitEmail()">
+        <div id="authEmailErr" class="auth-err">Please enter a valid email address.</div>
+        <button class="auth-btn" onclick="submitEmail()">Continue →</button>
+        <button class="auth-back-btn" onclick="closeAuth()">Maybe later</button>
+      </div>
+    </div>
+    <!-- Step 2: OTP -->
+    <div class="auth-step" id="as2">
+      <div class="auth-body">
+        <div class="auth-logo">📧</div>
+        <div class="auth-title">Verify your email</div>
+        <div class="auth-sub">We sent a 6-digit code to</div>
+        <div class="auth-email-shown" id="authEmailShown">—</div>
+        <div class="otp-reveal-box">
+          🎮 <strong>Simulation:</strong> No real email is sent — your code is:<br>
+          <span class="otp-code" id="otpDisplay">——</span>
+        </div>
+        <input class="auth-input otp-input" id="otpInput" type="text" inputmode="numeric"
+          maxlength="6" placeholder="· · · · · ·"
+          oninput="document.getElementById('otpErr').style.display='none'"
+          onkeydown="if(event.key==='Enter') submitOTP()">
+        <div id="otpErr" class="auth-err">Incorrect code — try again.</div>
+        <button class="auth-btn" onclick="submitOTP()">Verify & sign in →</button>
+        <button class="auth-back-btn" onclick="showAuthStep('as1')">← Change email</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="checkout-modal" id="checkoutModal">
+  <div class="checkout-box" id="checkoutBox" style="position:relative">
+    <div class="checkout-step active" id="cs1">
+      <div class="step-body">
+        <div class="step-title">Confirm delivery details</div>
+        <div class="step-sub">Is this the right address and time?</div>
+        <div class="addr-card">
+          <div class="addr-tag">🏠 Home</div>
+          <div class="addr-line">
+            B-47, Shanti Nagar, Koramangala<br>
+            Bengaluru — 560034, Karnataka<br>
+            <span>Amit · +91 98765 43210</span>
+          </div>
+        </div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px">Delivery slot</div>
+        <div class="del-slot">
+          <div class="slot-opt active" onclick="pickSlot(this)">
+            <span class="slot-time">ASAP</span>
+            <span class="slot-label">30–40 mins</span>
+          </div>
+          <div class="slot-opt" onclick="pickSlot(this)">
+            <span class="slot-time">Scheduled</span>
+            <span class="slot-label">Choose a time</span>
+          </div>
+        </div>
+        <button class="place-order-btn w100" onclick="goToPayment()">Continue to payment →</button>
+        <button style="margin-top:8px;background:none;border:none;font-size:13px;color:var(--mid);cursor:pointer;width:100%;padding:6px" onclick="closeCheckout()">← Back to cart</button>
+      </div>
+    </div>
+    <div class="checkout-step" id="cs2">
+      <div class="step-body">
+        <div class="step-title">Payment</div>
+        <div class="step-sub">Choose how you'd like to pay</div>
+        <div class="pay-notice">🎮 <strong>Simulation notice:</strong> mazaak does not process real payments. No amount will be charged. Click "Place order" to complete this simulated experience.</div>
+        <div class="pay-methods">
+          <div class="pay-method active" onclick="pickPay(this)"><span class="pm-icon">📱</span><span class="pm-name">UPI</span></div>
+          <div class="pay-method" onclick="pickPay(this)"><span class="pm-icon">💳</span><span class="pm-name">Card</span></div>
+          <div class="pay-method" onclick="pickPay(this)"><span class="pm-icon">💵</span><span class="pm-name">Cash</span></div>
+        </div>
+        <div class="order-summary-mini">
+          <div class="osm-row"><span>Item total</span><span id="cs2ItemTotal">₹0</span></div>
+          <div class="osm-row"><span>Delivery fee</span><span style="color:var(--green)">FREE</span></div>
+          <div class="osm-row"><span>Platform fee</span><span>₹5</span></div>
+          <div class="osm-row"><span>GST</span><span id="cs2GST">₹0</span></div>
+          <div class="osm-row total"><span>Total</span><span id="cs2Total">₹0</span></div>
+        </div>
+        <button class="place-order-btn w100" onclick="placeOrder()">Place order →</button>
+        <button style="margin-top:8px;background:none;border:none;font-size:13px;color:var(--mid);cursor:pointer;width:100%;padding:6px" onclick="showStep('cs1')">← Change address</button>
+      </div>
+    </div>
+    <div class="checkout-step" id="cs3">
+      <div class="processing-body">
+        <div class="spinner"></div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:6px">Placing your order…</div>
+        <div style="font-size:13px;color:var(--mid)" id="procMsg">Confirming with the restaurant…</div>
+      </div>
+    </div>
+    <div class="checkout-step" id="cs4">
+      <div class="success-body">
+        <span class="success-icon">✅</span>
+        <div class="success-title">Order placed!</div>
+        <div class="success-sub">Your order has been confirmed.<br>Delivery partner will be assigned shortly.</div>
+        <div class="order-id" id="orderId">Order #MZK00000</div>
+        <div class="tracker-card">
+          <h4>Live tracking</h4>
+          <div class="t-step">
+            <div class="t-dot done" id="td1">✓</div>
+            <div class="t-info"><strong>Order confirmed</strong><span>Restaurant has accepted your order</span></div>
+          </div>
+          <div class="t-step">
+            <div class="t-dot" id="td2">2</div>
+            <div class="t-info"><strong>Being prepared</strong><span id="ts2">Your food is being cooked</span></div>
+          </div>
+          <div class="t-step">
+            <div class="t-dot" id="td3">3</div>
+            <div class="t-info"><strong>Out for delivery</strong><span id="ts3">Partner assigned, on the way</span></div>
+          </div>
+          <div class="t-step">
+            <div class="t-dot" id="td4">4</div>
+            <div class="t-info"><strong>Delivered</strong><span id="ts4">Your order is on the way — arriving soon 🛵</span></div>
+          </div>
+        </div>
+        <div class="success-sim-note">This is a simulated order. No real delivery will happen and no payment was charged. Thanks for using mazaak! 😊</div>
+        <button class="place-order-btn w100" onclick="resetAndClose()">Order more →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── AUTH ─────────────────────────────────────────── */
+let authState = { email:'', otp:'', loggedIn:false, name:'', _cb:null };
+
+function openAuth(cb) {
+  authState._cb = cb || null;
+  showAuthStep('as1');
+  document.getElementById('authEmail').value = '';
+  document.getElementById('authEmailErr').style.display = 'none';
+  document.getElementById('authModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(()=>document.getElementById('authEmail').focus(), 320);
+}
+
+function closeAuth() {
+  document.getElementById('authModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function showAuthStep(id) {
+  document.querySelectorAll('.auth-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function submitEmail() {
+  const email = document.getElementById('authEmail').value.trim();
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!email || !re.test(email)) {
+    document.getElementById('authEmailErr').style.display = 'block';
+    return;
+  }
+  authState.email = email;
+  authState.otp = String(Math.floor(100000 + Math.random() * 900000));
+  document.getElementById('authEmailShown').textContent = email;
+  document.getElementById('otpDisplay').textContent = authState.otp;
+  document.getElementById('otpInput').value = '';
+  document.getElementById('otpErr').style.display = 'none';
+  showAuthStep('as2');
+  setTimeout(()=>document.getElementById('otpInput').focus(), 320);
+}
+
+function submitOTP() {
+  const entered = document.getElementById('otpInput').value.trim();
+  if (entered !== authState.otp) {
+    document.getElementById('otpErr').style.display = 'block';
+    document.getElementById('otpInput').value = '';
+    return;
+  }
+  // Build display name from email prefix
+  const raw = authState.email.split('@')[0].replace(/[._\-+]/g,' ');
+  authState.name = raw.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+  authState.loggedIn = true;
+  updateNavAuth();
+  closeAuth();
+  if (authState._cb) { const fn = authState._cb; authState._cb = null; fn(); }
+}
+
+function updateNavAuth() {
+  const btn = document.getElementById('signInBtn');
+  const pill = document.getElementById('userPill');
+  if (authState.loggedIn) {
+    btn.style.display = 'none';
+    pill.style.display = 'flex';
+    document.getElementById('userAvatar').textContent = authState.name.charAt(0).toUpperCase();
+    document.getElementById('userGreet').textContent = 'Hi, ' + authState.name.split(' ')[0];
+  } else {
+    btn.style.display = '';
+    pill.style.display = 'none';
+  }
+}
+
+function signOut() {
+  authState = { email:'', otp:'', loggedIn:false, name:'', _cb:null };
+  updateNavAuth();
+}
+
+/* ── IMAGE POOLS (Unsplash photo IDs per category) ── */
+const IMGS = {
+  snacks:     ['1566478989037-eec170784d0b','1607282236079-0a37f5f4e6d5','1621939514649-280e2ee25f60','1544025162919-338de9f6c700','1560717789-0ac8e26b7c1b'],
+  drinks:     ['1554866585-cd94860ef31b3','1581006852262-e4307cf6283a','1536935338788-846bb9981813','1570696516188-ade861b84a49','1497534446932-c925b458314e'],
+  instant:    ['1569718212165-8a29de5bc9a9','1603133872878-684f208fb84b','1476718406336-f2dc9b54e0a3','1548943487-a2e838e38769','1627308595161-77b56e65c8e1'],
+  biscuits:   ['1499636136210-6f4ee915583e','1558961363-fa8fdf82db35','1547592166-23ac45744acd','1606312637804-2a5db09e1832','1586201375761-83865001e31c'],
+  dairy:      ['1563636419-d9a8cac64854','1589985270826-4b7bb135bc9d','1486297678162-eb2a19b0a32d','1559598467-f8b76c8155d0','1550583724-b2692b85b150'],
+  masala:     ['1596040033229-a9821ebd058d','1574226516831-e1dff420e562','1596451190630-186aff535bf2','1518449526-6430c4ae1a5a','1506368083636-f2e2e5de5e6d'],
+  chocolates: ['1481391319762-47dff72954d9','1543508282-6319a3d6d99e','1616684164555-9b4d6de6f4d6','1481391243133-0c5f3a1fa73a','1578985545062-ead144220a3c'],
+  tea:        ['1544787219-7f47ccb76574','1495474472287-4d71bcdd2085','1511920183353-8b515f72f4c8','1558618666-fcd25c85cd64','1572442388796-11668a67e101'],
+  staples:    ['1536304993881-ff86e0c9e96e','1585937421612-70a34b78b2ee','1574323347407-f5e1ad6d020b','1556269135-a5e8d8a98bf6','1603360946369-dc9bb6258143'],
+};
+
+function getProdImg(cat, idx) {
+  const pool = IMGS[cat] || IMGS.snacks;
+  const id = pool[idx % pool.length];
+  return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=300&h=300&q=75`;
+}
+
+/* ── RESTAURANT DATA ──────────────────────────────── */
+const restaurants = [
+  { id:'sharma', name:'Sharma Ji Ka Dhaba', cuisine:'North Indian, Mughlai', rating:4.5, time:'30–35 min', dist:'1.2 km', isVeg:true,
+    bg:'linear-gradient(135deg,#FFF3D6,#FFE099)', emoji:'🫕', cat:'north-indian',
+    coverImg:'1585937421612-70a34b78b2ee',
+    offer:'FLAT 30% OFF up to ₹75', offer2:'Free delivery',
+    menu:{ 'Starters':[
+      {n:'Paneer Tikka',p:299,e:'🧀',d:'Tandoor-grilled cottage cheese, mint chutney',veg:true},
+      {n:'Aloo Tikki Chaat',p:149,e:'🥔',d:'Crispy potato patty, tamarind & yogurt',veg:true},
+      {n:'Dahi Ke Sholey',p:179,e:'🧅',d:'Cottage cheese stuffed rolls, charcoal grilled',veg:true},
+      {n:'Seekh Kebab',p:279,e:'🌿',d:'Spiced minced vegetable kebab, green chutney',veg:true},
+    ],'Main Course':[
+      {n:'Butter Chicken',p:349,e:'🍗',d:'Slow-cooked in silky tomato-cream gravy',veg:false},
+      {n:'Dal Makhani',p:199,e:'🫘',d:'Black lentils overnight slow-cooked, buttery finish',veg:true},
+      {n:'Shahi Paneer',p:299,e:'🧀',d:'Royal Mughlai gravy, cashew paste, fresh cream',veg:true},
+      {n:'Palak Paneer',p:269,e:'🌿',d:'Fresh spinach, soft cottage cheese, tadka',veg:true},
+      {n:'Chicken Rara',p:389,e:'🍗',d:'Bone-in chicken, minced chicken masala, rustic gravy',veg:false},
+    ],'Breads':[
+      {n:'Butter Naan',p:69,e:'🥖',d:'Soft tandoor-baked, topped with butter',veg:true},
+      {n:'Garlic Naan',p:79,e:'🧄',d:'Garlic butter, chopped coriander',veg:true},
+      {n:'Lachha Paratha',p:69,e:'🫓',d:'Flaky layered wholewheat, desi ghee',veg:true},
+    ],'Rice & Biryani':[
+      {n:'Jeera Rice',p:129,e:'🍚',d:'Basmati, cumin-tempered, served with raita',veg:true},
+      {n:'Veg Biryani',p:249,e:'🍲',d:'Dum-cooked, whole spices, saffron, raita',veg:true},
+      {n:'Chicken Biryani',p:329,e:'🍗',d:'Hyderabadi dum, bone-in chicken, raita, mirchi ka salan',veg:false},
+    ],'Desserts':[
+      {n:'Gulab Jamun (2)',p:89,e:'🟤',d:'Soft, syrup-soaked, warm',veg:true},
+      {n:'Rasmalai (2)',p:109,e:'🥛',d:'Soft paneer discs in chilled saffron milk',veg:true},
+    ]}},
+  { id:'biryani', name:'Biryani Baadshah', cuisine:'Biryani, Hyderabadi', rating:4.8, time:'35–45 min', dist:'2.1 km', isVeg:false,
+    bg:'linear-gradient(135deg,#FFF0D6,#FFD799)', emoji:'🍛', cat:'biryani',
+    coverImg:'1563379091339-03b21ab4a4f8',
+    offer:'20% OFF up to ₹100', offer2:'',
+    menu:{ 'Biryani':[
+      {n:'Hyderabadi Chicken Biryani (Half)',p:279,e:'🍗',d:'Dum-cooked, Hyderabadi spices, bone-in chicken',veg:false},
+      {n:'Hyderabadi Chicken Biryani (Full)',p:499,e:'🍗',d:'Serves 2–3, dum-cooked, raita, mirchi ka salan',veg:false},
+      {n:'Mutton Biryani (Half)',p:369,e:'🥩',d:'Tender mutton, long grain basmati, whole spices',veg:false},
+      {n:'Veg Biryani (Half)',p:229,e:'🥦',d:'Mixed vegetables, dum-cooked, saffron milk',veg:true},
+      {n:'Egg Biryani',p:249,e:'🥚',d:'Double boiled eggs, aromatic dum rice',veg:false},
+      {n:'Paneer Biryani',p:279,e:'🧀',d:'Tandoori paneer, fragrant basmati, fresh herbs',veg:true},
+    ],'Starters':[
+      {n:'Chicken 65',p:249,e:'🍗',d:'South Indian style, crispy fried, curry leaves',veg:false},
+      {n:'Shammi Kebab (4)',p:279,e:'🥩',d:'Melt-in-mouth mutton patties, kachumber',veg:false},
+      {n:'Veg Crispy (Mixed)',p:199,e:'🌽',d:'Onion rings, corn kernels, green chilli, mixed veg',veg:true},
+    ],'Accompaniments':[
+      {n:'Mirchi Ka Salan',p:79,e:'🌶️',d:'Hyderabadi green chilli curry, traditional',veg:true},
+      {n:'Raita',p:59,e:'🥛',d:'Fresh yogurt, boondi, cumin',veg:true},
+      {n:'Bagara Baingan',p:99,e:'🍆',d:'Baby brinjal in peanut-sesame gravy',veg:true},
+    ]}},
+  { id:'dosa', name:'Dosa Darbar', cuisine:'South Indian, Breakfast', rating:4.6, time:'25–30 min', dist:'0.9 km', isVeg:true,
+    bg:'linear-gradient(135deg,#F0FFF4,#C6F6D5)', emoji:'🫔', cat:'south-indian',
+    coverImg:'1589301760014-d929f3979dbc',
+    offer:'Buy 2 Dosas, get chutney FREE', offer2:'',
+    menu:{ 'Dosas':[
+      {n:'Masala Dosa',p:129,e:'🫔',d:'Crispy dosa, spiced aloo filling, sambar, 3 chutneys',veg:true},
+      {n:'Ghee Roast Dosa',p:149,e:'🧈',d:'Extra-crispy, generous ghee, classic masala',veg:true},
+      {n:'Cheese Dosa',p:169,e:'🧀',d:'Melted cheese, masala filling, butter',veg:true},
+      {n:'Paper Dosa',p:109,e:'📜',d:'Wafer thin, extra crispy, served with 3 chutneys',veg:true},
+      {n:'Pesarattu',p:119,e:'🫔',d:'Green moong dosa, ginger chutney, upma stuffing',veg:true},
+      {n:'Onion Uttapam',p:119,e:'🧅',d:'Thick rice pancake, onion, coriander topping',veg:true},
+    ],'Idli & Vada':[
+      {n:'Idli (3) + Sambar',p:99,e:'⚪',d:'Fluffy steamed idlis, sambar, coconut chutney',veg:true},
+      {n:'Medu Vada (2)',p:89,e:'🍩',d:'Crispy lentil fritters, sambar, coconut chutney',veg:true},
+      {n:'Pongal',p:99,e:'🍲',d:'Khichdi-style rice-lentil, ghee, pepper',veg:true},
+    ],'Drinks':[
+      {n:'Filter Coffee',p:59,e:'☕',d:'Traditional South Indian filter, decoction and milk',veg:true},
+      {n:'Chaas',p:49,e:'🥛',d:'Salted buttermilk, jeera, fresh ginger',veg:true},
+      {n:'Fresh Lime Soda',p:69,e:'🍋',d:'Sweet or salted, fizzy lime',veg:true},
+    ]}},
+  { id:'pavbhaji', name:'Pav Bhaji King', cuisine:'Street Food, Mumbai', rating:4.7, time:'20–25 min', dist:'0.6 km', isVeg:true,
+    bg:'linear-gradient(135deg,#FFF5F5,#FED7D7)', emoji:'🌮', cat:'street-food',
+    coverImg:'1606491956689-2ea866880c84',
+    offer:'Free pav on orders ₹199+', offer2:'',
+    menu:{ 'Street Specials':[
+      {n:'Pav Bhaji (2 pav)',p:149,e:'🍞',d:'Bhaji loaded with butter, lemon, onion, 2 buttered pav',veg:true},
+      {n:'Special Cheese Pav Bhaji',p:199,e:'🧀',d:'Extra buttery bhaji, molten processed cheese top',veg:true},
+      {n:'Vada Pav',p:49,e:'🥔',d:'Spiced potato fritter, chutney, fried green chilli',veg:true},
+      {n:'Sev Puri (6)',p:119,e:'🌿',d:'Crispy puris, potato, onion, chutneys, fine sev',veg:true},
+      {n:'Bhel Puri',p:99,e:'🍿',d:'Puffed rice, raw mango, tamarind, sev, fresh masala',veg:true},
+      {n:'Pani Puri (6)',p:89,e:'💧',d:'Crispy golgappas, spiced iced water, filling',veg:true},
+      {n:'Dahi Puri (6)',p:119,e:'🥛',d:'Crispy shells, potato, chilled yogurt, chutneys',veg:true},
+      {n:'Ragda Pattice',p:129,e:'🫘',d:'White pea curry, potato patties, chutneys, sev',veg:true},
+    ],'Drinks':[
+      {n:'Nimbu Pani',p:59,e:'🍋',d:'Fresh lime, black salt, roasted jeera, chilled',veg:true},
+      {n:'Jaljeera',p:49,e:'💚',d:'Tangy digestive drink, mint & cumin concentrate',veg:true},
+      {n:'Sugarcane Juice',p:69,e:'🟩',d:'Fresh pressed, ginger, lemon',veg:true},
+    ]}},
+  { id:'chinese', name:'Dragon Wok', cuisine:'Chinese, Indo-Chinese', rating:4.4, time:'30–35 min', dist:'1.5 km', isVeg:false,
+    bg:'linear-gradient(135deg,#FEF3C0,#FDE68A)', emoji:'🥢', cat:'chinese',
+    coverImg:'1569718212165-8a29de5bc9a9',
+    offer:'Spring rolls free on ₹399+', offer2:'',
+    menu:{ 'Starters':[
+      {n:'Chicken Manchurian (Dry)',p:289,e:'🍗',d:'Crispy chicken in tangy Indo-Chinese sauce, spring onion',veg:false},
+      {n:'Veg Spring Rolls (3)',p:159,e:'🥢',d:'Crispy fried rolls, mixed vegetable filling',veg:true},
+      {n:'Chilli Paneer (Dry)',p:269,e:'🧀',d:'Crispy paneer, capsicum, Indo-Chinese sauce',veg:true},
+      {n:'Corn Cheese Balls (6)',p:199,e:'🌽',d:'Crispy outside, gooey cheese & corn inside',veg:true},
+      {n:'Chilli Chicken (Dry)',p:279,e:'🍗',d:'Batter-fried, tossed in schezwan-soy, spring onion',veg:false},
+    ],'Noodles & Rice':[
+      {n:'Chicken Hakka Noodles',p:249,e:'🍜',d:'Wok-tossed, schezwan, egg, vegetables',veg:false},
+      {n:'Veg Fried Rice',p:199,e:'🍚',d:'Wok-fried, mixed veg, soy, spring onion, egg-free',veg:true},
+      {n:'Schezwan Noodles',p:229,e:'🌶️',d:'Spicy, smoky, classic Indo-Chinese style',veg:true},
+      {n:'Chicken Fried Rice',p:249,e:'🍗',d:'Boneless chicken, egg, wok-tossed basmati',veg:false},
+      {n:'Burnt Garlic Noodles',p:239,e:'🧄',d:'Intense garlic flavour, smoky, tossed noodles',veg:true},
+    ],'Gravies':[
+      {n:'Chicken Manchurian Gravy',p:299,e:'🍲',d:'Best paired with fried rice or noodles',veg:false},
+      {n:'Kung Pao Paneer',p:279,e:'🧀',d:'Peanuts, dried chillies, sweet-spicy Sichuan sauce',veg:true},
+    ]}},
+  { id:'burger', name:'Burger Adda', cuisine:'Burgers, Fast Food', rating:4.2, time:'20–25 min', dist:'0.7 km', isVeg:false,
+    bg:'linear-gradient(135deg,#EDE9FE,#C4B5FD)', emoji:'🍔', cat:'fast-food',
+    coverImg:'1568901346375-651a2e8c7283',
+    offer:'Free Pepsi with every meal', offer2:'',
+    menu:{ 'Burgers':[
+      {n:'Classic Chicken Burger',p:199,e:'🍔',d:'Crispy chicken patty, coleslaw, mayo, dill pickles',veg:false},
+      {n:'Double Cheese Burger',p:269,e:'🧀',d:'Double patty, 2× cheese slices, jalapeño, mustard',veg:false},
+      {n:'McAloo Tikki Style',p:149,e:'🥔',d:'Spiced aloo patty, tomato, onion, green chutney',veg:true},
+      {n:'Paneer Grill Burger',p:219,e:'🧀',d:'Grilled paneer, capsicum, smoky paprika sauce',veg:true},
+      {n:'Crispy Mushroom Burger',p:199,e:'🍄',d:'Portobello mushroom, cheese, chipotle mayo',veg:true},
+    ],'Sides':[
+      {n:'Classic Fries (L)',p:99,e:'🍟',d:'Golden, salted, ketchup on the side',veg:true},
+      {n:'Peri Peri Fries',p:119,e:'🌶️',d:'Spicy Nando-style coating, ranch dip',veg:true},
+      {n:'Onion Rings (8)',p:109,e:'⭕',d:'Crispy battered, chipotle dipping sauce',veg:true},
+      {n:'Loaded Cheese Fries',p:149,e:'🧀',d:'Crinkle fries, nacho cheese sauce, jalapeños',veg:true},
+    ],'Drinks & Shakes':[
+      {n:'Pepsi / Coke (L)',p:69,e:'🥤',d:'Ice cold, the classic',veg:true},
+      {n:'Chocolate Shake',p:149,e:'🍫',d:'Thick, loaded, whipped cream',veg:true},
+      {n:'Mango Shake',p:139,e:'🥭',d:'Real Alphonso mango, chilled',veg:true},
+      {n:'Strawberry Shake',p:149,e:'🍓',d:'Fresh strawberry puree, vanilla ice cream',veg:true},
+    ]}}
+];
+
+/* ── GROCERY PRODUCTS (111 items) ──────────────────── */
+const products = [
+  /* SNACKS & NAMKEEN (20) */
+  {id:'bhujia',n:"Haldiram's Aloo Bhujia",w:'200g',p:60,mrp:75,off:20,e:'🥜',cat:'snacks',bg:'#FFF8ED'},
+  {id:'h_mixture',n:"Haldiram's All-Time Mix",w:'200g',p:65,mrp:80,off:19,e:'🍿',cat:'snacks',bg:'#FFF8ED'},
+  {id:'h_moongdal',n:"Haldiram's Moong Dal",w:'200g',p:55,mrp:65,off:15,e:'🫘',cat:'snacks',bg:'#FFF8ED'},
+  {id:'h_sev',n:"Haldiram's Sev",w:'200g',p:55,mrp:65,off:15,e:'🌿',cat:'snacks',bg:'#FFF8ED'},
+  {id:'h_khatta',n:"Haldiram's Khatta Meetha",w:'200g',p:50,mrp:55,off:9,e:'🥗',cat:'snacks',bg:'#FFF8ED'},
+  {id:'h_peanuts',n:"Haldiram's Roasted Peanuts",w:'150g',p:45,mrp:50,off:10,e:'🥜',cat:'snacks',bg:'#FFF8ED'},
+  {id:'kurkure',n:'Kurkure Masala Munch',w:'90g',p:20,mrp:20,off:0,e:'🌽',cat:'snacks',bg:'#FFF8ED'},
+  {id:'kurkure_tri',n:'Kurkure Triangles',w:'90g',p:20,mrp:20,off:0,e:'🔺',cat:'snacks',bg:'#FFF8ED'},
+  {id:'kurkure_chilli',n:'Kurkure Chilli Chatka',w:'90g',p:20,mrp:20,off:0,e:'🌶️',cat:'snacks',bg:'#FFF8ED'},
+  {id:'lays_magic',n:"Lay's Magic Masala",w:'73g',p:20,mrp:20,off:0,e:'🥔',cat:'snacks',bg:'#FFF8ED'},
+  {id:'lays_tomato',n:"Lay's Spanish Tomato Tango",w:'73g',p:20,mrp:20,off:0,e:'🍅',cat:'snacks',bg:'#FFF8ED'},
+  {id:'lays_cream',n:"Lay's Cream & Onion",w:'73g',p:20,mrp:20,off:0,e:'🧅',cat:'snacks',bg:'#FFF8ED'},
+  {id:'bingo_mad',n:'Bingo Mad Angles',w:'90g',p:20,mrp:20,off:0,e:'📐',cat:'snacks',bg:'#FFF8ED'},
+  {id:'bingo_tedhe',n:'Bingo Tedhe Medhe',w:'65g',p:20,mrp:20,off:0,e:'〰️',cat:'snacks',bg:'#FFF8ED'},
+  {id:'uncle_chipps',n:'Uncle Chipps Spicy Treat',w:'26g',p:10,mrp:10,off:0,e:'🍟',cat:'snacks',bg:'#FFF8ED'},
+  {id:'tooyumm',n:'Too Yumm! Multigrain Sticks',w:'35g',p:30,mrp:35,off:14,e:'🌾',cat:'snacks',bg:'#FFF8ED'},
+  {id:'cornitos',n:'Cornitos Nachos Crisps',w:'60g',p:65,mrp:80,off:19,e:'🌽',cat:'snacks',bg:'#FFF8ED'},
+  {id:'bikaji_bhujia',n:'Bikaji Aloo Bhujia',w:'200g',p:55,mrp:65,off:15,e:'🥜',cat:'snacks',bg:'#FFF8ED'},
+  {id:'makhana',n:'Simply Snacking Roasted Makhana',w:'60g',p:85,mrp:99,off:14,e:'⭕',cat:'snacks',bg:'#FFF8ED'},
+  {id:'parle_sixer',n:'Parle Sixer Masala',w:'55g',p:20,mrp:20,off:0,e:'🍿',cat:'snacks',bg:'#FFF8ED'},
+
+  /* COLD DRINKS (15) */
+  {id:'coke',n:'Coca-Cola',w:'750ml',p:40,mrp:45,off:11,e:'🥤',cat:'drinks',bg:'#FFF0F0'},
+  {id:'thumsup',n:'Thums Up',w:'750ml',p:40,mrp:45,off:11,e:'⚡',cat:'drinks',bg:'#FFF0F0'},
+  {id:'limca',n:'Limca',w:'750ml',p:35,mrp:40,off:13,e:'💚',cat:'drinks',bg:'#FFF0F0'},
+  {id:'sprite',n:'Sprite',w:'750ml',p:40,mrp:45,off:11,e:'🟢',cat:'drinks',bg:'#FFF0F0'},
+  {id:'pepsi',n:'Pepsi',w:'750ml',p:40,mrp:45,off:11,e:'🔵',cat:'drinks',bg:'#FFF0F0'},
+  {id:'sevenup',n:'7Up',w:'750ml',p:40,mrp:45,off:11,e:'7️⃣',cat:'drinks',bg:'#FFF0F0'},
+  {id:'frooti',n:'Frooti Mango Drink',w:'200ml',p:15,mrp:15,off:0,e:'🥭',cat:'drinks',bg:'#FFF0F0'},
+  {id:'maaza',n:'Maaza Mango',w:'600ml',p:40,mrp:40,off:0,e:'🍹',cat:'drinks',bg:'#FFF0F0'},
+  {id:'appyfizz',n:'Appy Fizz',w:'250ml',p:30,mrp:30,off:0,e:'🍎',cat:'drinks',bg:'#FFF0F0'},
+  {id:'realfruit',n:'Real Fruit Power Mango',w:'1L',p:95,mrp:105,off:10,e:'🥭',cat:'drinks',bg:'#FFF0F0'},
+  {id:'tropicana',n:'Tropicana Orange Juice',w:'1L',p:105,mrp:115,off:9,e:'🍊',cat:'drinks',bg:'#FFF0F0'},
+  {id:'paperboat',n:'Paper Boat Aam Panna',w:'200ml',p:20,mrp:20,off:0,e:'🍃',cat:'drinks',bg:'#FFF0F0'},
+  {id:'bnatural',n:'B Natural Guava',w:'1L',p:90,mrp:99,off:9,e:'🍈',cat:'drinks',bg:'#FFF0F0'},
+  {id:'kinley',n:'Kinley Water',w:'1L',p:20,mrp:20,off:0,e:'💧',cat:'drinks',bg:'#FFF0F0'},
+  {id:'redbull',n:'Red Bull Energy Drink',w:'250ml',p:115,mrp:125,off:8,e:'🐂',cat:'drinks',bg:'#FFF0F0'},
+
+  /* INSTANT FOOD (12) */
+  {id:'maggi',n:'Maggi 2-Minute Masala Noodles',w:'70g',p:14,mrp:14,off:0,e:'🍜',cat:'instant',bg:'#FFF4EE'},
+  {id:'maggi4',n:'Maggi Noodles 4-Pack',w:'280g',p:50,mrp:56,off:11,e:'📦',cat:'instant',bg:'#FFF4EE'},
+  {id:'maggi_atta',n:'Maggi Atta Noodles',w:'75g',p:18,mrp:18,off:0,e:'🌾',cat:'instant',bg:'#FFF4EE'},
+  {id:'yippee',n:'Yippee! Long Noodles',w:'70g',p:14,mrp:14,off:0,e:'🍝',cat:'instant',bg:'#FFF4EE'},
+  {id:'chings',n:"Ching's Secret Hakka Noodles",w:'70g',p:35,mrp:35,off:0,e:'🥢',cat:'instant',bg:'#FFF4EE'},
+  {id:'mtrpoha',n:'MTR Instant Poha',w:'80g',p:39,mrp:45,off:13,e:'🍛',cat:'instant',bg:'#FFF4EE'},
+  {id:'mtrupma',n:'MTR Instant Upma',w:'80g',p:39,mrp:45,off:13,e:'🥣',cat:'instant',bg:'#FFF4EE'},
+  {id:'mtrkhichdi',n:'MTR Masala Khichdi',w:'250g',p:75,mrp:85,off:12,e:'🍲',cat:'instant',bg:'#FFF4EE'},
+  {id:'knorrsoup',n:'Knorr Classic Tomato Soup',w:'53g',p:45,mrp:50,off:10,e:'🍅',cat:'instant',bg:'#FFF4EE'},
+  {id:'maggisoup',n:'Maggi Masala Soup',w:'35g',p:30,mrp:30,off:0,e:'🥣',cat:'instant',bg:'#FFF4EE'},
+  {id:'quakeroats',n:'Quaker Oats',w:'500g',p:95,mrp:119,off:20,e:'🌾',cat:'instant',bg:'#FFF4EE'},
+  {id:'saffolaoats',n:'Saffola Oats',w:'500g',p:95,mrp:115,off:17,e:'🥣',cat:'instant',bg:'#FFF4EE'},
+
+  /* BISCUITS (12) */
+  {id:'parleg',n:'Parle-G Original Glucose',w:'100g',p:10,mrp:10,off:0,e:'🍪',cat:'biscuits',bg:'#F0FFF5'},
+  {id:'parleg_big',n:'Parle-G Glucose Family Pack',w:'400g',p:35,mrp:40,off:13,e:'🍪',cat:'biscuits',bg:'#F0FFF5'},
+  {id:'goodday_butter',n:'Good Day Butter Cookies',w:'250g',p:45,mrp:50,off:10,e:'🍘',cat:'biscuits',bg:'#F0FFF5'},
+  {id:'goodday_cashew',n:'Good Day Cashew Cookies',w:'250g',p:50,mrp:55,off:9,e:'🥜',cat:'biscuits',bg:'#F0FFF5'},
+  {id:'oreo',n:'Oreo Original Cream',w:'120g',p:30,mrp:30,off:0,e:'⭕',cat:'biscuits',bg:'#F0FFF5'},
+  {id:'oreo_double',n:'Oreo Double Stuffed',w:'120g',p:45,mrp:45,off:0,e:'⭕',cat:'biscuits',bg:'#F0FFF5'},
+  {id:'bourbon',n:'Britannia Bourbon',w:'200g',p:30,mrp:35,off:14,e:'🍫',cat:'biscuits',bg:'#F0FFF5'},
+  {id:'b5050',n:'Britannia 50-50',w:'150g',p:30,mrp:30,off:0,e:'🫓',cat:'biscuits',bg:'#F0FFF5'},
+  {id:'hideseek',n:'Hide & Seek Original',w:'120g',p:40,mrp:40,off:0,e:'🍪',cat:'biscuits',bg:'#F0FFF5'},
+  {id:'mariegold',n:'Britannia Marie Gold',w:'200g',p:35,mrp:40,off:13,e:'🟡',cat:'biscuits',bg:'#F0FFF5'},
+  {id:'jimjam',n:'Britannia Jim Jam',w:'150g',p:30,mrp:30,off:0,e:'🍓',cat:'biscuits',bg:'#F0FFF5'},
+  {id:'milkbikis',n:'Britannia Milk Bikis',w:'90g',p:25,mrp:25,off:0,e:'🥛',cat:'biscuits',bg:'#F0FFF5'},
+
+  /* DAIRY (12) */
+  {id:'amul_butter500',n:'Amul Butter',w:'500g',p:270,mrp:275,off:2,e:'🧈',cat:'dairy',bg:'#FFFBEB'},
+  {id:'amul_butter100',n:'Amul Butter',w:'100g',p:55,mrp:55,off:0,e:'🧈',cat:'dairy',bg:'#FFFBEB'},
+  {id:'amul_paneer200',n:'Amul Paneer',w:'200g',p:99,mrp:105,off:6,e:'🧀',cat:'dairy',bg:'#FFFBEB'},
+  {id:'amul_dahi400',n:'Amul Masti Dahi',w:'400g',p:50,mrp:55,off:9,e:'🥛',cat:'dairy',bg:'#FFFBEB'},
+  {id:'amul_ghee500',n:'Amul Pure Ghee',w:'500ml',p:299,mrp:320,off:7,e:'✨',cat:'dairy',bg:'#FFFBEB'},
+  {id:'amul_ghee1l',n:'Amul Pure Ghee',w:'1L',p:569,mrp:610,off:7,e:'🏺',cat:'dairy',bg:'#FFFBEB'},
+  {id:'amul_chaas',n:'Amul Masti Chaas',w:'200ml',p:20,mrp:20,off:0,e:'🥤',cat:'dairy',bg:'#FFFBEB'},
+  {id:'amul_milk',n:'Amul Gold Milk',w:'500ml',p:32,mrp:32,off:0,e:'🥛',cat:'dairy',bg:'#FFFBEB'},
+  {id:'md_milk',n:'Mother Dairy Cow Milk',w:'1L',p:62,mrp:62,off:0,e:'🐄',cat:'dairy',bg:'#FFFBEB'},
+  {id:'md_dahi',n:'Mother Dairy Mishti Doi',w:'100g',p:30,mrp:30,off:0,e:'🍮',cat:'dairy',bg:'#FFFBEB'},
+  {id:'brit_cheese',n:'Britannia Cheese Slices',w:'200g',p:119,mrp:125,off:5,e:'🧀',cat:'dairy',bg:'#FFFBEB'},
+  {id:'amul_kool',n:'Amul Kool Chocolate Milk',w:'200ml',p:30,mrp:30,off:0,e:'🍫',cat:'dairy',bg:'#FFFBEB'},
+
+  /* MASALA & SAUCES (12) */
+  {id:'mdh_chana',n:'MDH Chana Masala',w:'100g',p:55,mrp:60,off:8,e:'🌶️',cat:'masala',bg:'#FFF8F0'},
+  {id:'mdh_kitchen',n:'MDH Kitchen King Masala',w:'100g',p:70,mrp:80,off:13,e:'👑',cat:'masala',bg:'#FFF8F0'},
+  {id:'mdh_rajma',n:'MDH Rajma Masala',w:'100g',p:55,mrp:60,off:8,e:'🫘',cat:'masala',bg:'#FFF8F0'},
+  {id:'everest_biryani',n:'Everest Biryani Masala',w:'50g',p:45,mrp:50,off:10,e:'🍛',cat:'masala',bg:'#FFF8F0'},
+  {id:'everest_rajma',n:'Everest Rajma Masala',w:'100g',p:60,mrp:70,off:14,e:'🌿',cat:'masala',bg:'#FFF8F0'},
+  {id:'everest_garam',n:'Everest Garam Masala',w:'100g',p:80,mrp:90,off:11,e:'🔥',cat:'masala',bg:'#FFF8F0'},
+  {id:'kissan_ketchup',n:'Kissan Tomato Ketchup',w:'500g',p:90,mrp:99,off:9,e:'🍅',cat:'masala',bg:'#FFF8F0'},
+  {id:'maggi_hotsweet',n:'Maggi Hot & Sweet Sauce',w:'400g',p:95,mrp:105,off:10,e:'🌶️',cat:'masala',bg:'#FFF8F0'},
+  {id:'chings_schezwan',n:"Ching's Schezwan Sauce",w:'250g',p:79,mrp:90,off:12,e:'🔴',cat:'masala',bg:'#FFF8F0'},
+  {id:'veeba_mayo',n:'Veeba Burger Mayo',w:'300g',p:99,mrp:109,off:9,e:'🫙',cat:'masala',bg:'#FFF8F0'},
+  {id:'catch_pepper',n:'Catch Pepper Powder',w:'100g',p:45,mrp:50,off:10,e:'⚫',cat:'masala',bg:'#FFF8F0'},
+  {id:'hersheys_syrup',n:"Hershey's Chocolate Syrup",w:'200g',p:89,mrp:99,off:10,e:'🍫',cat:'masala',bg:'#FFF8F0'},
+
+  /* CHOCOLATES (10) */
+  {id:'kitkat',n:'Kit Kat 4 Finger',w:'41.5g',p:50,mrp:50,off:0,e:'🍫',cat:'chocolates',bg:'#FFF5F5'},
+  {id:'munch',n:'Munch',w:'13.5g',p:10,mrp:10,off:0,e:'🍫',cat:'chocolates',bg:'#FFF5F5'},
+  {id:'dairymilk',n:'Cadbury Dairy Milk',w:'36g',p:40,mrp:40,off:0,e:'🟣',cat:'chocolates',bg:'#FFF5F5'},
+  {id:'silk',n:'Cadbury Dairy Milk Silk',w:'60g',p:80,mrp:85,off:6,e:'🟣',cat:'chocolates',bg:'#FFF5F5'},
+  {id:'fivestar',n:'Cadbury 5 Star',w:'40g',p:20,mrp:20,off:0,e:'⭐',cat:'chocolates',bg:'#FFF5F5'},
+  {id:'perk',n:'Perk',w:'26g',p:20,mrp:20,off:0,e:'🍫',cat:'chocolates',bg:'#FFF5F5'},
+  {id:'gems',n:'Cadbury Gems',w:'22g',p:20,mrp:20,off:0,e:'🔵',cat:'chocolates',bg:'#FFF5F5'},
+  {id:'celebrations',n:'Cadbury Celebrations',w:'118g',p:150,mrp:165,off:9,e:'🎁',cat:'chocolates',bg:'#FFF5F5'},
+  {id:'kitkatchunky',n:'Kit Kat Chunky',w:'40g',p:60,mrp:60,off:0,e:'🍫',cat:'chocolates',bg:'#FFF5F5'},
+  {id:'bounty',n:'Bounty Milk Chocolate',w:'57g',p:80,mrp:80,off:0,e:'🥥',cat:'chocolates',bg:'#FFF5F5'},
+
+  /* TEA & COFFEE (8) */
+  {id:'brookebond',n:'Brooke Bond Red Label Tea',w:'250g',p:99,mrp:110,off:10,e:'☕',cat:'tea',bg:'#FFF8F5'},
+  {id:'tatatprem',n:'Tata Tea Premium',w:'250g',p:89,mrp:99,off:10,e:'🍵',cat:'tea',bg:'#FFF8F5'},
+  {id:'societytea',n:'Society Tea',w:'250g',p:89,mrp:100,off:11,e:'🫖',cat:'tea',bg:'#FFF8F5'},
+  {id:'waghbakri',n:'Wagh Bakri Premium Tea',w:'250g',p:99,mrp:110,off:10,e:'🫖',cat:'tea',bg:'#FFF8F5'},
+  {id:'nescafe_classic',n:'Nescafé Classic',w:'25g',p:75,mrp:75,off:0,e:'☕',cat:'tea',bg:'#FFF8F5'},
+  {id:'bru',n:'Bru Original Instant Coffee',w:'50g',p:65,mrp:70,off:7,e:'☕',cat:'tea',bg:'#FFF8F5'},
+  {id:'nescafe_gold',n:'Nescafé Gold Blend',w:'25g',p:130,mrp:140,off:7,e:'🥇',cat:'tea',bg:'#FFF8F5'},
+  {id:'tatacoffee',n:'Tata Coffee Gold',w:'50g',p:115,mrp:125,off:8,e:'🏅',cat:'tea',bg:'#FFF8F5'},
+
+  /* ATTA, RICE & DAL (10) */
+  {id:'aashirvaad1',n:'Aashirvaad Atta',w:'1kg',p:65,mrp:70,off:7,e:'🌾',cat:'staples',bg:'#FAFFF0'},
+  {id:'aashirvaad5',n:'Aashirvaad Atta',w:'5kg',p:285,mrp:315,off:10,e:'🌾',cat:'staples',bg:'#FAFFF0'},
+  {id:'pillsbury',n:'Pillsbury Chakki Fresh Atta',w:'1kg',p:60,mrp:65,off:8,e:'🏺',cat:'staples',bg:'#FAFFF0'},
+  {id:'indiagate',n:'India Gate Basmati Rice',w:'1kg',p:120,mrp:135,off:11,e:'🍚',cat:'staples',bg:'#FAFFF0'},
+  {id:'daawat',n:'Daawat Traditional Basmati',w:'1kg',p:125,mrp:140,off:11,e:'🍚',cat:'staples',bg:'#FAFFF0'},
+  {id:'toor_dal',n:'Toor Dal (Arhar)',w:'500g',p:75,mrp:85,off:12,e:'🫘',cat:'staples',bg:'#FAFFF0'},
+  {id:'moong_dal',n:'Moong Dal Dhuli',w:'500g',p:80,mrp:90,off:11,e:'🟡',cat:'staples',bg:'#FAFFF0'},
+  {id:'chana_dal',n:'Chana Dal',w:'500g',p:65,mrp:72,off:10,e:'🟡',cat:'staples',bg:'#FAFFF0'},
+  {id:'rajma',n:'Rajma Chitra',w:'500g',p:85,mrp:95,off:11,e:'🟤',cat:'staples',bg:'#FAFFF0'},
+  {id:'kabuli_chana',n:'Kabuli Chana',w:'500g',p:70,mrp:80,off:13,e:'⚪',cat:'staples',bg:'#FAFFF0'},
+];
+
+/* ── STATE ────────────────────────────────────────── */
+let cart = [];
+let vegOnly = false;
+let openRestId = null;
+
+/* ── RENDER RESTAURANTS ───────────────────────────── */
+function renderRestaurants(filter='all'){
+  const list = filter==='all' ? restaurants : restaurants.filter(r=>r.cat===filter);
+  document.getElementById('rest-grid').innerHTML = list.map(r=>`
+    <div class="rest-card" onclick="openMenu('${r.id}')">
+      <div class="rest-cover" style="background:${r.bg}">
+        ${r.coverImg
+          ? `<img src="https://images.unsplash.com/photo-${r.coverImg}?auto=format&fit=crop&w=700&h=350&q=75"
+                  class="rest-cover-img" alt="${r.name}"
+                  onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+          : ''}
+        <span class="rest-cover-fallback" style="${r.coverImg?'display:none':'display:flex'};background:${r.bg};align-items:center;justify-content:center;width:100%;height:100%;font-size:72px;filter:drop-shadow(0 3px 10px rgba(0,0,0,.12))">${r.emoji}</span>
+        <div class="rest-offer-badge">
+          <span class="offer-tag">🏷 ${r.offer}</span>
+          ${r.offer2?`<span class="offer-tag" style="background:#26A541">${r.offer2}</span>`:''}
+        </div>
+      </div>
+      <div class="rest-body">
+        <div class="rest-name">${r.name} ${r.isVeg?'<span class="veg-badge">PURE VEG</span>':''}</div>
+        <div class="rest-cuisine">${r.cuisine}</div>
+        <div class="rest-meta">
+          <span class="rating-pill">★ ${r.rating}</span>
+          <span class="meta-dot">•</span>
+          <span class="rest-meta-item"><b>${r.time}</b></span>
+          <span class="meta-dot">•</span>
+          <span class="rest-meta-item">${r.dist}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+/* ── RENDER PRODUCTS ──────────────────────────────── */
+function renderProducts(filter='all'){
+  const list = filter==='all' ? products : products.filter(p=>p.cat===filter);
+  const catIdx = {};
+  const heading = filter==='all' ? `All Items (${list.length})` : `${list.length} items`;
+  document.getElementById('grocery-heading').textContent = heading;
+  document.getElementById('product-grid').innerHTML = list.map(p=>{
+    if(catIdx[p.cat]===undefined) catIdx[p.cat]=0;
+    const cIdx = catIdx[p.cat]++;
+    const imgSrc = getProdImg(p.cat, cIdx);
+    const inC = cartQty(p.id);
+    return `<div class="product-card">
+      <div class="product-img-wrap" style="background:${p.bg}">
+        <img src="${imgSrc}" alt="${p.n}" class="pimg" loading="lazy"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <span class="pimg-fallback">${p.e}</span>
+        ${p.off>0?`<div class="product-off">${p.off}% OFF</div>`:''}
+      </div>
+      <div class="product-body">
+        <div class="product-name">${p.n}</div>
+        <div class="product-weight">${p.w}</div>
+        <div class="product-price-row">
+          <div class="price-block">
+            <div class="price-now">₹${p.p}</div>
+            ${p.off>0?`<div class="price-was">₹${p.mrp}</div>`:''}
+          </div>
+          ${inC===0
+            ? `<button class="product-add-btn" onclick="addProduct('${p.id}',event)">+ Add</button>`
+            : `<div class="product-qty" id="pqty-${p.id}">
+                <button onclick="adjProduct('${p.id}',-1,event)">−</button>
+                <span>${inC}</span>
+                <button onclick="adjProduct('${p.id}',1,event)">+</button>
+               </div>`
+          }
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── FILTERS ──────────────────────────────────────── */
+function filterFood(cat,el){
+  document.querySelectorAll('#pane-food .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderRestaurants(cat);
+}
+function filterGrocery(cat,el){
+  document.querySelectorAll('#cat-tiles .cat-tile').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderProducts(cat);
+}
+
+/* ── TABS ─────────────────────────────────────────── */
+function switchMainTab(t){
+  document.querySelectorAll('.main-tab,.tab-pane').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  document.getElementById('pane-'+t).classList.add('active');
+}
+
+/* ── MENU ─────────────────────────────────────────── */
+function openMenu(id){
+  const r = restaurants.find(x=>x.id===id);
+  if(!r) return;
+  openRestId = id;
+  document.getElementById('menuRestName').textContent = r.name;
+  document.getElementById('menuRestMeta').textContent = r.cuisine+' · ⭐ '+r.rating+' · '+r.time;
+  renderMenu(r);
+  document.getElementById('menuOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function renderMenu(r){
+  let html='';
+  for(const [sec,items] of Object.entries(r.menu)){
+    const visible = vegOnly ? items.filter(i=>i.veg) : items;
+    if(!visible.length) continue;
+    html+=`<div class="menu-section-title">${sec}</div>`;
+    html+=visible.map(item=>{
+      const key=`${r.id}||${item.n}`;
+      const qty=cartQty(key);
+      return `<div class="menu-row">
+        <div class="veg-indicator ${item.veg?'':'nv'}"><div class="veg-dot"></div></div>
+        <div class="menu-item-info">
+          <div class="menu-item-name">${item.n}</div>
+          <div class="menu-item-desc">${item.d}</div>
+        </div>
+        <div class="menu-item-right">
+          <div class="menu-item-price">₹${item.p}</div>
+          ${qty===0
+            ? `<button class="add-btn" onclick="addMenuItem('${key}','${item.n.replace(/'/g,"\\'")}',${item.p},'${item.e}',event)">ADD</button>`
+            : `<div class="qty-ctrl"><button onclick="adjMenuItem('${key}',-1,event)">−</button><span>${qty}</span><button onclick="adjMenuItem('${key}',1,event)">+</button></div>`
+          }
+        </div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('menuScroll').innerHTML = html || '<div style="padding:20px;color:var(--mid);text-align:center">No veg items in this section</div>';
+}
+
+function closeMenu(e){
+  if(!e||e.target===document.getElementById('menuOverlay')){
+    document.getElementById('menuOverlay').classList.remove('open');
+    document.body.style.overflow='';
+    openRestId=null;
+  }
+}
+
+function toggleVeg(){
+  vegOnly=!vegOnly;
+  const t=document.getElementById('vegToggle');
+  t.classList.toggle('on',vegOnly);
+  if(openRestId){
+    const r=restaurants.find(x=>x.id===openRestId);
+    if(r) renderMenu(r);
+  }
+}
+
+/* ── CART ─────────────────────────────────────────── */
+function cartQty(id){ const i=cart.find(x=>x.id===id); return i?i.qty:0; }
+
+function addMenuItem(id,name,price,emoji,e){
+  if(e) e.stopPropagation();
+  if(!cart.find(i=>i.id===id)) cart.push({id,name,price,emoji,qty:1,src:'food'});
+  updateCart();
+  if(openRestId){ const r=restaurants.find(x=>x.id===openRestId); if(r) renderMenu(r); }
+}
+function adjMenuItem(id,d,e){
+  if(e) e.stopPropagation();
+  adjItem(id,d);
+  if(openRestId){ const r=restaurants.find(x=>x.id===openRestId); if(r) renderMenu(r); }
+}
+
+function addProduct(id,e){
+  if(e) e.stopPropagation();
+  const p=products.find(x=>x.id===id);
+  if(!p) return;
+  if(!cart.find(i=>i.id===id)) cart.push({id,name:p.n,price:p.p,emoji:p.e,qty:1,src:'grocery'});
+  updateCart();
+  const activeCat = document.querySelector('#cat-tiles .cat-tile.active');
+  const catMatch = activeCat?.getAttribute('onclick')?.match(/'(\w+)'/);
+  renderProducts(catMatch?.[1]||'all');
+}
+function adjProduct(id,d,e){
+  if(e) e.stopPropagation();
+  adjItem(id,d);
+  const activeCat = document.querySelector('#cat-tiles .cat-tile.active');
+  const catMatch = activeCat?.getAttribute('onclick')?.match(/'(\w+)'/);
+  renderProducts(catMatch?.[1]||'all');
+}
+
+function adjItem(id,d){
+  const i=cart.find(x=>x.id===id);
+  if(!i) return;
+  i.qty+=d;
+  if(i.qty<=0) cart=cart.filter(x=>x.id!==id);
+  updateCart();
+}
+
+function updateCart(){
+  const total=cart.reduce((s,i)=>s+i.qty,0);
+  const badge=document.getElementById('cartCount');
+  badge.textContent=total;
+  badge.classList.remove('bump'); void badge.offsetWidth; badge.classList.add('bump');
+
+  const items=document.getElementById('cartItems');
+  const ft=document.getElementById('cartFt');
+  const label=document.getElementById('cartRestLabel');
+
+  if(!cart.length){
+    items.innerHTML=`<div class="empty-cart"><span class="empty-cart-icon">🛒</span><h3>Your cart is empty</h3><p>Add items to get started</p></div>`;
+    ft.style.display='none';
+    label.textContent='—';
+    return;
+  }
+
+  const sources=[...new Set(cart.map(i=>i.src))];
+  label.textContent = sources.includes('grocery') && sources.includes('food') ? 'Food + Grocery' : sources.includes('grocery') ? 'Grocery items' : 'Food order';
+
+  items.innerHTML=cart.map(i=>`
+    <div class="cart-item">
+      <div class="ci-thumb">${i.emoji}</div>
+      <div class="ci-info">
+        <div class="ci-name">${i.name}</div>
+        <div class="ci-price">₹${(i.price*i.qty).toLocaleString('en-IN')}</div>
+      </div>
+      <div class="ci-qty">
+        <button onclick="adjItem('${i.id}',-1)">−</button>
+        <span>${i.qty}</span>
+        <button onclick="adjItem('${i.id}',1)">+</button>
+      </div>
+    </div>`).join('');
+
+  const subtotal=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const gst=Math.round(subtotal*0.05);
+  const grand=subtotal+5+gst;
+
+  document.getElementById('billItemTotal').textContent='₹'+subtotal.toLocaleString('en-IN');
+  document.getElementById('billGST').textContent='₹'+gst;
+  document.getElementById('billTotal').textContent='₹'+grand.toLocaleString('en-IN');
+  ft.style.display='block';
+}
+
+let cartOpen=false;
+function toggleCart(){
+  cartOpen=!cartOpen;
+  document.getElementById('cartPanel').classList.toggle('open',cartOpen);
+  document.getElementById('cartOverlay').classList.toggle('open',cartOpen);
+  document.body.style.overflow=cartOpen?'hidden':'';
+}
+
+/* ── CHECKOUT ─────────────────────────────────────── */
+function startCheckout(){
+  if(!cart.length) return;
+  if(!authState.loggedIn){
+    // Close cart, prompt sign-in, then re-open checkout
+    toggleCart();
+    openAuth(()=>{
+      showStep('cs1');
+      document.getElementById('checkoutModal').classList.add('open');
+      document.body.style.overflow='hidden';
+    });
+    return;
+  }
+  toggleCart();
+  showStep('cs1');
+  document.getElementById('checkoutModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function showStep(id){
+  document.querySelectorAll('.checkout-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function pickSlot(el){ document.querySelectorAll('.slot-opt').forEach(s=>s.classList.remove('active')); el.classList.add('active'); }
+function pickPay(el){ document.querySelectorAll('.pay-method').forEach(s=>s.classList.remove('active')); el.classList.add('active'); }
+
+function goToPayment(){
+  const subtotal=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const gst=Math.round(subtotal*0.05);
+  const grand=subtotal+5+gst;
+  document.getElementById('cs2ItemTotal').textContent='₹'+subtotal.toLocaleString('en-IN');
+  document.getElementById('cs2GST').textContent='₹'+gst;
+  document.getElementById('cs2Total').textContent='₹'+grand.toLocaleString('en-IN');
+  showStep('cs2');
+}
+
+function placeOrder(){
+  showStep('cs3');
+  const msgs=['Confirming with the restaurant…','Assigning a delivery partner…','Verifying your address…','Almost done…'];
+  let i=0;
+  const el=document.getElementById('procMsg');
+  const iv=setInterval(()=>{el.textContent=msgs[i++%msgs.length];},800);
+  setTimeout(()=>{ clearInterval(iv); showSuccess(); },3200);
+}
+
+function showSuccess(){
+  cart=[];
+  updateCart();
+  const ordNum='MZK'+Math.floor(100000+Math.random()*900000);
+  document.getElementById('orderId').textContent='Order #'+ordNum;
+  showStep('cs4');
+  for(let i=0;i<20;i++) setTimeout(()=>spawnConfetti(),i*70);
+  document.getElementById('td1').classList.add('done');
+  document.getElementById('td2').classList.add('active');
+  // Steps 2 & 3 complete — step 4 stays active (pulsing) forever to feel like a live order
+  [
+    {dot:'td2',txt:'ts2',msg:'The kitchen has received your order 👨‍🍳',next:'td3',delay:1800},
+    {dot:'td3',txt:'ts3',msg:'Ravi is on the way 🛵',next:'td4',delay:3800},
+  ].forEach(({dot,txt,msg,next,delay})=>{
+    setTimeout(()=>{
+      const d=document.getElementById(dot);
+      d.classList.remove('active'); d.classList.add('done'); d.textContent='✓';
+      document.getElementById(txt).textContent=msg;
+      if(next){ document.getElementById(next).classList.add('active'); }
+    },delay);
+  });
+}
+
+function spawnConfetti(){
+  const colors=['#FF5200','#E23744','#26A541','#FFC244','#3B82F6','#8B5CF6'];
+  const el=document.createElement('div');
+  el.className='cpiece';
+  const sz=5+Math.random()*7;
+  el.style.cssText=`left:${Math.random()*100}%;top:0;width:${sz}px;height:${sz}px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-delay:${Math.random()*.3}s;animation-duration:${2+Math.random()*2}s`;
+  document.getElementById('checkoutBox').appendChild(el);
+  setTimeout(()=>el.remove(),4000);
+}
+
+function closeCheckout(){ document.getElementById('checkoutModal').classList.remove('open'); document.body.style.overflow=''; }
+
+function resetAndClose(){
+  closeCheckout();
+  ['td2','td3','td4'].forEach((id,i)=>{
+    const el=document.getElementById(id); el.classList.remove('done','active'); el.textContent=i+2;
+  });
+  document.getElementById('ts2').textContent='Your food is being cooked';
+  document.getElementById('ts3').textContent='Partner assigned, on the way';
+  document.getElementById('ts4').textContent='Your order is on the way — arriving soon 🛵';
+}
+
+/* ── INIT ─────────────────────────────────────────── */
+renderRestaurants();
+renderProducts();
+</script>
+</body>
+</html>
