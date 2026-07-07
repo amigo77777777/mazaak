@@ -288,6 +288,82 @@ footer{background:#fff;border-top:1px solid var(--border);padding:28px 20px}
 .footer-bottom{margin-top:16px;padding-top:16px;border-top:1px solid var(--border);font-size:11px;color:var(--light)}
 .flex-ctr{display:flex;align-items:center;justify-content:center}
 .w100{width:100%}
+
+/* ── MOBILE CART BAR ────────────────────────── */
+.mobile-cart-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:390;padding:10px 16px 16px;background:#fff;border-top:1px solid var(--border);box-shadow:0 -4px 20px rgba(0,0,0,.1)}
+.mobile-cart-bar.has-items{display:flex}
+.mobile-cart-btn{flex:1;background:var(--brand);color:#fff;border:none;border-radius:var(--r);padding:13px 16px;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mobile-cart-left{display:flex;align-items:center;gap:8px}
+.mobile-cart-count{background:rgba(255,255,255,.25);color:#fff;font-size:12px;font-weight:800;padding:2px 8px;border-radius:100px}
+.mobile-cart-price{font-size:15px;font-weight:800}
+
+/* ── RESPONSIVE ─────────────────────────────── */
+@media (max-width: 600px) {
+  /* Nav */
+  .nav-inner{padding:0 12px;gap:8px;height:56px}
+  .nav-search{display:none}
+  .nav-location{display:none}
+  .logo-text{font-size:18px}
+  .logo-mark{width:30px;height:30px;font-size:15px}
+  .nav-btn:not(.cart-btn){display:none}
+  .cart-btn{padding:7px 12px;font-size:13px}
+
+  /* Page */
+  .page{padding:14px 12px 120px}
+
+  /* Grocery hero */
+  .grocery-hero{padding:18px 16px;margin-bottom:16px}
+  .grocery-hero::after{font-size:44px;right:12px}
+  .grocery-hero-title{font-size:19px}
+  .grocery-hero-sub{font-size:12px}
+  .gh-badge{font-size:11px;padding:3px 10px}
+
+  /* Sim banner */
+  .sim-banner{font-size:11.5px;padding:7px 14px}
+
+  /* Category tiles — horizontal scroll */
+  .cat-tiles{
+    display:flex;flex-direction:row;overflow-x:auto;
+    gap:8px;padding-bottom:6px;margin-bottom:16px;
+    grid-template-columns:none;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none
+  }
+  .cat-tiles::-webkit-scrollbar{display:none}
+  .cat-tile{flex-shrink:0;min-width:74px;padding:10px 6px}
+  .cat-tile-emoji{font-size:22px;margin-bottom:3px}
+  .cat-tile-name{font-size:10px}
+
+  /* Product grid — 2 columns */
+  .product-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .product-img-wrap{height:110px}
+  .product-name{font-size:12px}
+  .price-block .price-now{font-size:14px}
+  .product-add-btn{font-size:11px;padding:4px 9px}
+
+  /* Cart panel — full-width bottom sheet */
+  .cart-panel{
+    width:100%;right:0;left:0;
+    top:auto;bottom:0;height:88vh;
+    border-radius:20px 20px 0 0;
+    transform:translateY(100%)
+  }
+  .cart-panel.open{transform:translateY(0)}
+
+  /* Checkout & auth modals — bottom sheet */
+  .checkout-modal{padding:0;align-items:flex-end}
+  .checkout-box{border-radius:20px 20px 0 0;max-width:100%;max-height:92vh;overflow-y:auto}
+  .auth-modal{padding:0;align-items:flex-end}
+  .auth-box{border-radius:20px 20px 0 0;max-width:100%}
+  .step-body{padding:20px}
+  .auth-body{padding:24px}
+
+  /* Footer */
+  footer{padding:20px 14px}
+  .footer-disclaimer{font-size:11px}
+
+  /* Mobile cart bar — show when items in cart */
+  .mobile-cart-bar.has-items{display:flex}
+}
 </style>
 </head>
 <body>
@@ -391,6 +467,17 @@ footer{background:#fff;border-top:1px solid var(--border);padding:28px 20px}
   </div>
 
 </div><!-- /page -->
+
+<!-- MOBILE CART BAR -->
+<div class="mobile-cart-bar" id="mobileCartBar">
+  <button class="mobile-cart-btn" onclick="toggleCart()">
+    <div class="mobile-cart-left">
+      <span class="mobile-cart-count" id="mobileCartCount">0 items</span>
+      <span>View Cart</span>
+    </div>
+    <span class="mobile-cart-price" id="mobileCartPrice">₹0</span>
+  </button>
+</div>
 
 <!-- FOOTER -->
 <footer>
@@ -1183,6 +1270,13 @@ function updateCart(){
   const badge=document.getElementById('cartCount');
   badge.textContent=total;
   badge.classList.remove('bump'); void badge.offsetWidth; badge.classList.add('bump');
+
+  // Mobile cart bar
+  const mbar=document.getElementById('mobileCartBar');
+  const subtotalMobile=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('mobileCartCount').textContent=total+' item'+(total===1?'':'s');
+  document.getElementById('mobileCartPrice').textContent='₹'+subtotalMobile.toLocaleString('en-IN');
+  mbar.classList.toggle('has-items', total>0);
 
   const items=document.getElementById('cartItems');
   const ft=document.getElementById('cartFt');
